@@ -9,7 +9,7 @@ export const revalidate = 3600;
 
 const STATIC_PATHS = [
   "/", "/fufu", "/nukunuku", "/fufu/cats", "/nukunuku/cats", "/fufu/visit", "/nukunuku/visit",
-  "/nukunuku/adoption", "/nukunuku/graduates", "/visit", "/first-visit", "/about", "/cats", "/news", "/faq", "/playroom", "/privacy",
+  "/nukunuku/adoption", "/nukunuku/graduates", "/visit", "/first-visit", "/about", "/cats", "/news", "/faq", "/playroom", "/privacy", "/animal-welfare",
 ];
 
 type Entry = { slug: string; brand?: string; _updatedAt: string; langs: (string | null)[] };

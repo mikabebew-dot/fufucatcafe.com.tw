@@ -45,6 +45,7 @@ export async function SiteFooter({ data }: { data: FooterData }) {
           <nav aria-label={t("nav.footerNav")}>
             <ul className="footer-links" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
               <li><Link href="/about">{t("nav.about")}</Link></li>
+              <li><Link href="/animal-welfare">{t("nav.welfare")}</Link></li>
               <li><Link href="/first-visit">{t("nav.firstVisit")}</Link></li>
               <li><Link href="/visit">{t("nav.visit")}</Link></li>
               <li><Link href="/cats">{t("nav.cats")}</Link></li>

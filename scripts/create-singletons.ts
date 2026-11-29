@@ -25,6 +25,7 @@ const docs: { _id: string; _type: string; [k: string]: unknown }[] = [
   ]),
   { _id: SINGLETON.about, _type: "contentPage", title: zh("品牌理念") },
   { _id: SINGLETON.privacy, _type: "contentPage", title: zh("隱私權政策") },
+  { _id: SINGLETON.welfare, _type: "contentPage", title: zh("動物福利") },
   { _id: SINGLETON.firstVisit, _type: "firstVisitGuide", title: zh("第一次來店指南") },
   { _id: SINGLETON.adoption, _type: "adoptionGuide", title: zh("中途貓認養") },
   ...LISTING_PAGES.map((p) => ({ _id: p.id, _type: "listingPage", title: zh(p.title) })),

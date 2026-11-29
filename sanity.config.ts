@@ -48,6 +48,7 @@ export default defineConfig({
       ...LISTING_PAGES.map((p) => ({ id: p.id, title: p.title, schemaType: "listingPage", value: { title: { zh: p.title } } })),
       { id: SINGLETON.about, title: "品牌理念", schemaType: "contentPage", value: { title: { zh: "品牌理念" } } },
       { id: SINGLETON.privacy, title: "隱私權政策", schemaType: "contentPage", value: { title: { zh: "隱私權政策" } } },
+      { id: SINGLETON.welfare, title: "動物福利", schemaType: "contentPage", value: { title: { zh: "動物福利" } } },
     ],
   },
 

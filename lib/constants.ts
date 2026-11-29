@@ -101,6 +101,7 @@ export const SINGLETON = {
   adoption: "adoptionGuide",
   about: "page-about",
   privacy: "page-privacy",
+  welfare: "page-welfare",
 } as const;
 
 /** 列表頁設定（標題、說明、SEO） */

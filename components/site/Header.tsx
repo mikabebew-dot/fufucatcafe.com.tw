@@ -73,6 +73,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
               </Link>
             ))}
             <Link href="/about" aria-current={current("/about")}>{t("about")}</Link>
+            <Link href="/animal-welfare" aria-current={current("/animal-welfare")}>{t("welfare")}</Link>
           </nav>
           <LangSwitcher />
         </div>
