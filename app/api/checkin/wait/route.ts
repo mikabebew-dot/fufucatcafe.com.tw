@@ -2,16 +2,16 @@
  * 客滿與候位 API
  * GET   ?brand=           公開：是否客滿、候位組數（含另一家店）
  * GET   ?brand=&key=      客人查自己的候位號碼、前面幾組、是否輪到
- * GET   ?brand=&list=1    櫃檯：完整候位名單（要櫃檯密碼）
+ * GET   ?brand=&list=1    櫃檯：完整候位名單（不用密碼）
  * POST  { brand, phone, size, lang }   客人登記候位
  * PATCH { brand, full }               櫃檯切換客滿（不用密碼）
- * PATCH { brand, key, state }         櫃檯改狀態（要密碼）；客人自己只能取消
+ * PATCH { brand, key, state }         改候位狀態（櫃檯：通知／入座／取消；客人：取消）
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { BRANDS, isBrand } from "@/lib/constants";
 import { isLang } from "@/lib/checkin/content";
 import {
-  counterPinOk, getStatus, joinWait, listWait, markWait, normPhone, setFull, waitInfo, type WaitState,
+  getStatus, joinWait, listWait, markWait, normPhone, setFull, waitInfo, type WaitState,
 } from "@/lib/checkin/store";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,6 @@ const sameOrigin = (req: NextRequest) => {
   const origin = req.headers.get("origin");
   return !origin || origin === req.nextUrl.origin;
 };
-const pin = (req: NextRequest) => req.headers.get("x-counter-pin");
 const bad = (status = 400) => NextResponse.json({ error: "invalid" }, { status });
 
 export async function GET(req: NextRequest) {
@@ -31,7 +30,6 @@ export async function GET(req: NextRequest) {
   if (!isBrand(brand)) return bad();
   try {
     if (q.get("list") === "1") {
-      if (!counterPinOk(pin(req))) return NextResponse.json({ error: "pin" }, { status: 401 });
       const [list, status] = await Promise.all([listWait(brand), getStatus(brand)]);
       if (!list) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
       return NextResponse.json({ full: status.full, list }, { headers: NO_STORE });
@@ -81,7 +79,6 @@ export async function PATCH(req: NextRequest) {
     return bad();
   }
   if (typeof b.brand !== "string" || !isBrand(b.brand)) return bad();
-  const staff = counterPinOk(pin(req));
   try {
     // 客滿開關不用密碼（櫃檯任何店員都能按）
     if (typeof b.full === "boolean") {
@@ -89,8 +86,6 @@ export async function PATCH(req: NextRequest) {
     }
     const state = b.state as WaitState;
     if (typeof b.key !== "string" || !STATES.includes(state)) return bad();
-    // 沒有密碼的人（客人自己）只能取消自己的候位
-    if (!staff && state !== "cancelled") return NextResponse.json({ error: "pin" }, { status: 401 });
     const ok = await markWait(b.brand, b.key, state);
     return NextResponse.json({ ok }, { status: ok ? 200 : 400 });
   } catch (e) {
