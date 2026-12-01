@@ -281,6 +281,7 @@ export const CONTENT_PAGE_QUERY = /* groq */ `*[_id == $id][0]{
   "body": ${RICH("body")},
   "translated": ${TR("title")},
   cover${IMG},
+  gallery[]${IMG},
   ${SEO}
 }`;
 
