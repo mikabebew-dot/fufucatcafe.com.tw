@@ -102,6 +102,7 @@ export const SINGLETON = {
   about: "page-about",
   privacy: "page-privacy",
   welfare: "page-welfare",
+  join: "joinPage",
 } as const;
 
 /** 列表頁設定（標題、說明、SEO） */

@@ -1,6 +1,6 @@
 import { brand, shopInfo } from "./documents/brand";
 import { cat, faq, game, graduateStory, news } from "./documents/collections";
-import { adoptionGuide, contentPage, firstVisitGuide, homePage, listingPage, siteSettings } from "./documents/pages";
+import { adoptionGuide, contentPage, firstVisitGuide, homePage, joinPage, listingPage, siteSettings } from "./documents/pages";
 import { footerLink, heroSlide, imageWithAlt, richText, seo, socialLink, step } from "./objects/common";
 import { l10nRichText, l10nString, l10nTags, l10nText } from "./objects/localized";
 
@@ -25,6 +25,7 @@ export const schemaTypes = [
   contentPage,
   firstVisitGuide,
   adoptionGuide,
+  joinPage,
   listingPage,
   // 清單
   cat,
@@ -43,5 +44,6 @@ export const SINGLETON_TYPES = new Set([
   "contentPage",
   "firstVisitGuide",
   "adoptionGuide",
+  "joinPage",
   "listingPage",
 ]);

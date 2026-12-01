@@ -168,3 +168,137 @@ export const listingPage = defineType({
   ],
   preview: { select: { title: "title.zh" }, prepare: ({ title }) => ({ title, subtitle: "列表頁設定" }) },
 });
+
+/** 加入我們（招募頁） */
+export const joinPage = defineType({
+  name: "joinPage",
+  title: "加入我們",
+  type: "document",
+  icon: DocumentIcon,
+  groups: [
+    { name: "top", title: "開頭與重點", default: true },
+    { name: "life", title: "小檔案與一天" },
+    { name: "benefits", title: "福利與制度" },
+    { name: "jobs", title: "招募資訊" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({ name: "title", title: "標題", type: "l10nString", group: "top", validation: requireZh }),
+    defineField({ name: "intro", title: "招募訊息", type: "l10nText", group: "top" }),
+    defineField({ name: "cover", title: "主圖", type: "imageWithAlt", group: "top" }),
+    defineField({
+      name: "points",
+      title: "重點（Point 01–05）",
+      type: "array",
+      group: "top",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinPoint",
+          fields: [
+            defineField({ name: "title", title: "標題", type: "l10nString", validation: requireZh }),
+            defineField({ name: "body", title: "內文", type: "l10nText" }),
+            defineField({ name: "image", title: "照片", type: "imageWithAlt" }),
+          ],
+          preview: { select: { title: "title.zh", media: "image" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "facts",
+      title: "我們的小檔案",
+      type: "array",
+      group: "life",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinFact",
+          fields: [
+            defineField({ name: "value", title: "大字（數字）", type: "l10nString", validation: requireZh }),
+            defineField({ name: "label", title: "說明", type: "l10nString" }),
+          ],
+          preview: { select: { title: "value.zh", subtitle: "label.zh" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "day",
+      title: "夥伴的一天",
+      type: "array",
+      group: "life",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinDayItem",
+          fields: [
+            defineField({ name: "time", title: "時間", type: "l10nString" }),
+            defineField({ name: "title", title: "標題", type: "l10nString", validation: requireZh }),
+            defineField({ name: "body", title: "內文", type: "l10nText" }),
+          ],
+          preview: { select: { title: "title.zh", subtitle: "time.zh" } },
+        }),
+      ],
+    }),
+    defineField({ name: "legalBenefits", title: "該有的，一樣都不少（依法保障）", type: "array", group: "benefits", of: [defineArrayMember({ type: "l10nString" })] }),
+    defineField({ name: "extraBenefits", title: "我們額外提供的", type: "array", group: "benefits", of: [defineArrayMember({ type: "l10nString" })] }),
+    defineField({ name: "gradesIntro", title: "職等制度說明", type: "l10nText", group: "benefits" }),
+    defineField({
+      name: "grades",
+      title: "職等",
+      type: "array",
+      group: "benefits",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinGrade",
+          fields: [
+            defineField({ name: "level", title: "職等", type: "l10nString", validation: requireZh }),
+            defineField({ name: "text", title: "這個階段的你", type: "l10nString" }),
+          ],
+          preview: { select: { title: "level.zh", subtitle: "text.zh" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "faqs",
+      title: "常見問題",
+      type: "array",
+      group: "jobs",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinFaq",
+          fields: [
+            defineField({ name: "question", title: "問題", type: "l10nString", validation: requireZh }),
+            defineField({ name: "answer", title: "回答", type: "l10nText" }),
+          ],
+          preview: { select: { title: "question.zh" } },
+        }),
+      ],
+    }),
+    defineField({ name: "status", title: "目前招募狀態", type: "l10nText", group: "jobs", description: "例如：目前暫無職缺，歡迎隨時投遞，有缺額時優先聯絡你。" }),
+    defineField({ name: "duties", title: "工作內容", type: "array", group: "jobs", of: [defineArrayMember({ type: "l10nString" })] }),
+    defineField({
+      name: "jobs",
+      title: "職缺比較表（兼職／正職）",
+      type: "array",
+      group: "jobs",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "joinJobRow",
+          fields: [
+            defineField({ name: "label", title: "項目", type: "l10nString", validation: requireZh }),
+            defineField({ name: "partTime", title: "兼職", type: "l10nString" }),
+            defineField({ name: "fullTime", title: "正職", type: "l10nString" }),
+          ],
+          preview: { select: { title: "label.zh", subtitle: "fullTime.zh" } },
+        }),
+      ],
+    }),
+    defineField({ name: "applySteps", title: "應徵流程", type: "array", group: "jobs", of: [defineArrayMember({ type: "l10nString" })] }),
+    defineField({ name: "applyUrl", title: "應徵表單網址", type: "url", group: "jobs" }),
+    defineField({ name: "seo", title: "SEO 與分享設定", type: "seo", group: "seo" }),
+  ],
+  preview: { prepare: () => ({ title: "加入我們" }) },
+});

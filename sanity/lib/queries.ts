@@ -326,3 +326,24 @@ export const CAT_PATHS_QUERY = /* groq */ `*[_type == "cat" && defined(slug.curr
 export const NEWS_SLUGS_QUERY = /* groq */ `*[_type == "news" && defined(slug.current)].slug.current`;
 export const GAME_SLUGS_QUERY = /* groq */ `*[_type == "game" && defined(slug.current)].slug.current`;
 export const STORY_SLUGS_QUERY = /* groq */ `*[_type == "graduateStory" && defined(slug.current)].slug.current`;
+
+export const JOIN_QUERY = /* groq */ `*[_id == "joinPage"][0]{
+  "title": ${T("title")},
+  "intro": ${T("intro")},
+  cover${IMG},
+  "points": points[]{ _key, "title": ${T("title")}, "body": ${T("body")}, image${IMG} },
+  "facts": facts[]{ _key, "value": ${T("value")}, "label": ${T("label")} },
+  "day": day[]{ _key, "time": ${T("time")}, "title": ${T("title")}, "body": ${T("body")} },
+  "legalBenefits": legalBenefits[]{ _key, "text": ${T("@")} },
+  "extraBenefits": extraBenefits[]{ _key, "text": ${T("@")} },
+  "gradesIntro": ${T("gradesIntro")},
+  "grades": grades[]{ _key, "level": ${T("level")}, "text": ${T("text")} },
+  "faqs": faqs[]{ _key, "question": ${T("question")}, "answer": ${T("answer")} },
+  "status": ${T("status")},
+  "duties": duties[]{ _key, "text": ${T("@")} },
+  "jobs": jobs[]{ _key, "label": ${T("label")}, "partTime": ${T("partTime")}, "fullTime": ${T("fullTime")} },
+  "applySteps": applySteps[]{ _key, "text": ${T("@")} },
+  applyUrl,
+  "translated": ${TR("title")},
+  ${SEO}
+}`;

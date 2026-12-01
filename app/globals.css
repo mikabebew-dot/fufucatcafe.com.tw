@@ -510,3 +510,51 @@ p { margin: 0; }
 @media (min-width: 768px) { .menu-grid { grid-template-columns: 1fr 1fr; gap: 24px; } }
 .menu-img { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: var(--soft); }
 .menu-img img { object-fit: cover; }
+
+/* ───────── 加入我們（招募頁） ───────── */
+.join-hero { padding-block: 24px 8px; display: grid; gap: 20px; }
+.join-hero-img { position: relative; aspect-ratio: 16 / 9; max-height: 460px; border-radius: var(--r-hero); overflow: hidden; background: var(--ph); }
+.join-eyebrow { font-family: var(--font-eyebrow); font-size: 13px; letter-spacing: .2em; color: var(--muted); }
+.join-hero h1 { font-size: clamp(30px, 6vw, 52px); margin-top: 4px; }
+.join-intro { margin-top: 14px; max-width: 36em; white-space: pre-line; font-size: 17px; line-height: 1.9; }
+.join-toc { display: flex; gap: 8px; overflow-x: auto; padding: 16px 0 4px; scrollbar-width: none; }
+.join-toc a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 14px; }
+.join-toc a:hover { background: var(--ph); }
+.join section[id] { scroll-margin-top: 80px; }
+.join-h2 { font-size: clamp(22px, 3.4vw, 30px); margin-bottom: 18px; }
+.join-h3 { font-size: 19px; margin: 28px 0 12px; }
+.join-body { white-space: pre-line; line-height: 1.9; color: var(--ink); }
+.join-points { display: grid; gap: 40px; }
+.join-point { display: grid; gap: 16px; align-items: center; }
+.join-point-img { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-card); overflow: hidden; background: var(--soft); display: grid; place-items: center; font-size: 40px; }
+.join-point-num { font-family: var(--font-eyebrow); font-size: 13px; letter-spacing: .18em; color: var(--muted); }
+.join-point h2 { font-size: clamp(21px, 3vw, 28px); margin: 4px 0 12px; }
+@media (min-width: 800px) {
+  .join-point { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .join-point.flip .join-point-img { order: 2; }
+}
+.join-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.join-facts li { background: var(--surface); box-shadow: var(--frame); border-radius: var(--r-card); padding: 18px 16px; display: grid; gap: 6px; }
+.join-facts b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.join-facts span { font-size: 14px; color: var(--muted); }
+@media (min-width: 800px) { .join-facts { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.join-day { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--line); display: grid; gap: 26px; }
+.join-day li { position: relative; display: grid; gap: 4px; }
+.join-day li::before { content: ""; position: absolute; left: -25px; top: 6px; width: 12px; height: 12px; border-radius: 6px; background: var(--accent); }
+.join-time { font-size: 14px; font-weight: 700; color: var(--muted); }
+.join-day h3 { font-size: 18px; margin-bottom: 4px; }
+.join-benefits { display: grid; gap: 14px; }
+@media (min-width: 800px) { .join-benefits { grid-template-columns: 1fr 1fr; } }
+.join-card { padding: 20px 22px; }
+.join-card h3 { font-size: 18px; margin-bottom: 10px; }
+.join-card ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.join-grades { margin-top: 28px; }
+.join-grades h3 { font-size: 19px; margin-bottom: 8px; }
+.join-grades ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.join-grades li { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--soft); }
+.join-grades li b { font-weight: 700; }
+.join-status { margin-bottom: 16px; white-space: pre-line; }
+.join-duties { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.join-table th[scope="row"] { background: transparent; white-space: nowrap; }
+.join-apply-row { margin-top: 28px; display: flex; justify-content: center; }
+.join-apply { min-width: 240px; justify-content: center; font-size: 17px; }

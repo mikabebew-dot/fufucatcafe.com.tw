@@ -7,6 +7,7 @@ export const resolve: PresentationPluginOptions["resolve"] = {
     { route: "/about", filter: `_id == "page-about"` },
     { route: "/privacy", filter: `_id == "page-privacy"` },
     { route: "/animal-welfare", filter: `_id == "page-welfare"` },
+    { route: "/join", filter: `_id == "joinPage"` },
     { route: "/first-visit", filter: `_id == "firstVisitGuide"` },
     { route: "/visit", filter: `_id == "page-visit"` },
     { route: "/cats", filter: `_id == "page-cats"` },

@@ -76,6 +76,7 @@ export const structure: StructureResolver = (S) =>
               listing(S, "page-visit"),
               single(S, "contentPage", SINGLETON.about, "品牌理念", DocumentIcon, SINGLETON.about),
               single(S, "contentPage", SINGLETON.welfare, "動物福利", DocumentIcon, SINGLETON.welfare),
+              single(S, "joinPage", SINGLETON.join, "加入我們"),
             ]),
         ),
       S.listItem()

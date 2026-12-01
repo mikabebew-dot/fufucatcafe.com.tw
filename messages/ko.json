@@ -18,6 +18,7 @@
     "about": "브랜드 이야기",
     "privacy": "개인정보처리방침",
     "welfare": "동물복지",
+    "join": "채용",
     "menu": "메뉴",
     "openMenu": "메뉴 열기",
     "closeMenu": "메뉴 닫기",
@@ -242,5 +243,24 @@
     "partners": "제휴 매장",
     "language": "언어",
     "follow": "팔로우"
+  },
+  "join": {
+    "openings": "채용 정보",
+    "apply": "지원하기",
+    "contents": "목차",
+    "level": "직급",
+    "stage": "이 단계의 당신",
+    "item": "항목",
+    "partTime": "아르바이트",
+    "fullTime": "정규직",
+    "howToApply": "지원 절차",
+    "point": "Point",
+    "facts": "숫자로 보는 우리",
+    "day": "하루 일과",
+    "benefits": "복리후생・제도",
+    "legal": "당연한 권리도 빠짐없이",
+    "extra": "우리가 더 드리는 것",
+    "faq": "자주 묻는 질문",
+    "grades": "직급 제도"
   }
 }
