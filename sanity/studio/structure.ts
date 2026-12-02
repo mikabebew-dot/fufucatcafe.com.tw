@@ -90,6 +90,19 @@ export const structure: StructureResolver = (S) =>
         .icon(HelpCircleIcon)
         .child(S.list().id("faq-list").title("常見問題").items([S.documentTypeListItem("faq").title("全部問題"), listing(S, "page-faq")])),
       S.listItem()
+        .title("捐罐牆")
+        .id("donations")
+        .icon(HeartIcon)
+        .child(
+          S.list()
+            .id("donations-list")
+            .title("捐罐牆")
+            .items([
+              S.documentTypeListItem("canDonation").title("捐罐紀錄").icon(HeartIcon),
+              single(S, "donationWall", SINGLETON.donations, "捐罐牆設定（標題・每月目標）", ThListIcon),
+            ]),
+        ),
+      S.listItem()
         .title("貓咪遊樂室")
         .id("playroom")
         .icon(PlayIcon)

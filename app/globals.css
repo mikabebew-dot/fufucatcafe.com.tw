@@ -564,3 +564,50 @@ p { margin: 0; }
 .page-gallery figure { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; }
 .page-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 760px) { .page-gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+
+/* 捐罐牆 */
+.donate-hero { display: grid; gap: 20px; align-items: center; padding: 28px 22px; border-radius: var(--r-section); background: var(--accent); color: var(--on-accent); }
+@media (min-width: 860px) { .donate-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; padding: 40px; } }
+.donate-hero .label { color: color-mix(in srgb, var(--on-accent) 82%, transparent); }
+.donate-hero .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(64px, 12vw, 112px); line-height: 1; margin-top: 6px; white-space: nowrap; }
+.donate-hero .big small { font-size: .3em; margin-left: 8px; }
+.donate-hero .goal { margin-top: 20px; padding: 14px 16px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--on-accent) 14%, transparent); }
+.donate-hero .goal .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 500; }
+.donate-hero .meter { height: 12px; margin-top: 10px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--on-accent) 25%, transparent); }
+.donate-hero .meter i { display: block; height: 100%; border-radius: 99px; background: var(--on-accent); }
+.donate-hero .points-note { margin-top: 12px; font-size: 14px; color: color-mix(in srgb, var(--on-accent) 85%, transparent); }
+.can-shelf { width: 100%; height: auto; display: block; }
+.can-shelf .board { fill: #6e2f1d; }
+.can-shelf .slot { fill: none; stroke: rgba(255, 255, 255, .4); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.can-shelf .tin { fill: #fff; }
+.can-shelf .lid { fill: #f9d1b7; }
+.can-shelf .label-a { fill: #f6a38f; }
+.can-shelf .label-b { fill: #b8dcd3; }
+.can-shelf .can { animation: can-drop .5s ease-out both; }
+@keyframes can-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.donate-cols { display: grid; gap: 40px; }
+@media (min-width: 960px) { .donate-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: start; } }
+.can-bars { list-style: none; margin: 0; padding: 0; }
+.can-bars li { display: grid; grid-template-columns: 6em minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; padding: 6px 0; }
+.can-bars a { color: inherit; }
+.can-bars .bar { height: 16px; border-radius: 6px; overflow: hidden; background: var(--soft); }
+.can-bars .bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.can-bars .n { text-align: right; white-space: nowrap; }
+.can-log { width: 100%; border-collapse: collapse; font-size: 15px; }
+.can-log th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 8px; border-bottom: 2px solid var(--line); }
+.can-log td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.can-log .num { text-align: right; white-space: nowrap; }
+.can-log .date { white-space: nowrap; color: var(--muted); }
+.can-log .msg { display: block; font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) {
+  .can-log thead { display: none; }
+  .can-log tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .can-log td { display: flow-root; border: 0; padding: 2px 0 2px 5.5em; text-align: start; }
+  .can-log td::before { content: attr(data-l); float: left; width: 5em; margin-left: -5.5em; color: var(--muted); font-size: 13px; }
+}
+.donate-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 768px) { .donate-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.donate-photos figure { margin: 0; }
+.donate-photos .img { position: relative; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; background: var(--ph); }
+.donate-photos .img img { width: 100%; height: 100%; object-fit: cover; }
+.donate-photos figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }

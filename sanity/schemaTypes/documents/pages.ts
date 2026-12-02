@@ -310,3 +310,26 @@ export const joinPage = defineType({
   ],
   preview: { prepare: () => ({ title: "加入我們" }) },
 });
+
+/** 捐罐牆頁面設定（紀錄本身在「捐罐紀錄」） */
+export const donationWall = defineType({
+  name: "donationWall",
+  title: "捐罐牆設定",
+  type: "document",
+  icon: ThListIcon,
+  fields: [
+    defineField({ name: "title", title: "頁面標題", type: "l10nString", validation: requireZh }),
+    defineField({ name: "intro", title: "頁面說明", type: "l10nText" }),
+    defineField({
+      name: "monthlyGoal",
+      title: "每月目標罐數",
+      type: "number",
+      description: "官網的罐罐架會依本月已捐罐數慢慢填滿。",
+      initialValue: 100,
+      validation: (r) => r.required().integer().min(1),
+    }),
+    defineField({ name: "pointsNote", title: "兌換規則（選填）", type: "l10nString", description: "例如：LINE 集點卡集滿 10 點，可兌換捐 1 罐。留空則顯示預設說明。" }),
+    defineField({ name: "seo", title: "SEO 與分享設定", type: "seo" }),
+  ],
+  preview: { prepare: () => ({ title: "捐罐牆設定" }) },
+});

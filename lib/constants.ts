@@ -103,6 +103,7 @@ export const SINGLETON = {
   privacy: "page-privacy",
   welfare: "page-welfare",
   join: "joinPage",
+  donations: "donationWall",
 } as const;
 
 /** 列表頁設定（標題、說明、SEO） */

@@ -55,6 +55,7 @@ export async function SiteFooter({ data }: { data: FooterData }) {
               <li><Link href="/news">{t("nav.news")}</Link></li>
               <li><Link href="/faq">{t("nav.faq")}</Link></li>
               <li><Link href="/playroom">{t("nav.playroom")}</Link></li>
+              <li><Link href="/donations">{t("nav.donations")}</Link></li>
             </ul>
           </nav>
 
