@@ -5,26 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Cat = { _id: string; name: string; status: string; thumb?: string };
 type Recent = { _id: string; date: string; donor: string; cans: number; cat?: string; hasPhoto: boolean; createdAt: string };
 
-const PIN_KEY = "fufu-staff-pin";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
 const hhmm = (iso: string) =>
   new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 
-const readPin = () => {
-  try {
-    return localStorage.getItem(PIN_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
-const savePin = (v: string | null) => {
-  try {
-    if (v) localStorage.setItem(PIN_KEY, v);
-    else localStorage.removeItem(PIN_KEY);
-  } catch {
-    /* 無痕模式等情況存不了，每次輸入即可 */
-  }
-};
 
 /** 照片先在手機上縮到最長邊 1600px、轉 JPEG，上傳比較快 */
 async function shrink(file: File): Promise<Blob> {
@@ -43,12 +27,6 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export function CansForm({ brand, brandName, logo }: { brand: string; brandName: string; logo: string }) {
-  const [pin, setPin] = useState("");
-  const [pinInput, setPinInput] = useState("");
-  const [authed, setAuthed] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [pinError, setPinError] = useState("");
-
   const [cats, setCats] = useState<Cat[]>([]);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [donor, setDonor] = useState("");
@@ -64,9 +42,8 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(
-    async (p: string) => {
-      const res = await fetch(`/api/checkin/cans?brand=${brand}`, { headers: { "x-staff-pin": p }, cache: "no-store" });
-      if (res.status === 401) return "pin" as const;
+    async () => {
+      const res = await fetch(`/api/checkin/cans?brand=${brand}`, { cache: "no-store" });
       if (!res.ok) return "fail" as const;
       const d = (await res.json()) as { cats: Cat[]; recent: Recent[] };
       setCats(d.cats);
@@ -76,31 +53,9 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
     [brand],
   );
 
-  const tryPin = useCallback(
-    async (p: string, remember: boolean) => {
-      setChecking(true);
-      setPinError("");
-      const r = await load(p).catch(() => "fail" as const);
-      setChecking(false);
-      if (r === "ok") {
-        setPin(p);
-        setAuthed(true);
-        if (remember) savePin(p);
-      } else if (r === "pin") {
-        savePin(null);
-        setPinError(remember ? "密碼不對，請再試一次" : "");
-      } else {
-        setPinError("暫時連不上，請稍後再試");
-      }
-    },
-    [load],
-  );
-
   useEffect(() => {
-    const saved = readPin();
-    if (saved) tryPin(saved, false);
-    else setChecking(false);
-  }, [tryPin]);
+    load().then((r) => { if (r !== "ok") setError("暫時讀不到中途貓清單，請重新整理頁面"); }).catch(() => setError("暫時連不上，請檢查網路後重新整理"));
+  }, [load]);
 
   useEffect(() => {
     if (!photo) return setPreview(null);
@@ -125,7 +80,6 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
     setDone("");
     try {
       const f = new FormData();
-      f.set("pin", pin);
       f.set("brand", brand);
       f.set("donor", donor.trim() || "匿名");
       f.set("cans", String(cans));
@@ -133,12 +87,6 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
       f.set("message", message.trim());
       if (photo) f.set("photo", await shrink(photo), "photo.jpg");
       const res = await fetch("/api/checkin/cans", { method: "POST", body: f });
-      if (res.status === 401) {
-        savePin(null);
-        setAuthed(false);
-        setPinError("密碼已更換，請重新輸入");
-        return;
-      }
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         setError(d.error === "not-foster" ? "這隻貓不是中途貓，請重新選擇" : d.error === "bad-photo" ? "照片格式不支援或太大，請換一張" : "沒有送出成功，請再按一次");
@@ -147,7 +95,7 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
       const name = cats.find((c) => c._id === cat)?.name ?? "中途貓們";
       setDone(`已登上捐罐牆：${donor.trim() || "匿名"} → ${name} × ${cans} 罐`);
       reset();
-      load(pin);
+      load();
     } catch {
       setError("沒有送出成功，請檢查網路後再按一次");
     } finally {
@@ -157,7 +105,7 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
 
   const remove = async (id: string) => {
     setConfirmDel(null);
-    const res = await fetch("/api/checkin/cans", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, brand, id }) });
+    const res = await fetch("/api/checkin/cans", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brand, id }) });
     if (res.ok) {
       setRecent((r) => r.filter((x) => x._id !== id));
       setDone("已刪除這筆紀錄");
@@ -177,38 +125,6 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
       <a className="btn btn-ghost cn-back" href={`/checkin/${brand}/counter`}>← 回櫃檯看板</a>
     </header>
   );
-
-  if (!authed) {
-    return (
-      <div className="ck cn" data-brand={brand}>
-        {head}
-        <main className="cn-main">
-          <form
-            className="cn-card"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (pinInput.trim()) tryPin(pinInput.trim(), true);
-            }}
-          >
-            <h1>輸入櫃檯密碼</h1>
-            <p className="ck-small">這台裝置輸入一次後會記住，之後不用再輸入。</p>
-            <input
-              className="cn-input cn-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="off"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              aria-label="櫃檯密碼"
-              autoFocus
-            />
-            {pinError && <p className="cn-error" role="alert">{pinError}</p>}
-            <button className="btn btn-block" disabled={checking || !pinInput.trim()}>{checking ? "確認中…" : "進入"}</button>
-          </form>
-        </main>
-      </div>
-    );
-  }
 
   const isToday = (r: Recent) => r.date === today();
 

@@ -1,24 +1,14 @@
 import "server-only";
-import { timingSafeEqual } from "node:crypto";
 import { isBrand, type BrandId } from "@/lib/constants";
 import { checkinClient, taipeiDate } from "./store";
 
 /**
  * 店員登記捐罐（/checkin/<店>/cans）。
- * 店員輸入櫃檯密碼（Vercel 環境變數 CHECKIN_COUNTER_PIN）後，直接新增已發布的「捐罐紀錄」，官網捐罐牆幾秒內更新。
+ * 店員從櫃檯看板進入（不需要密碼，與櫃檯看板相同），直接新增已發布的「捐罐紀錄」，官網捐罐牆幾秒內更新。
  * 只能送給 NUKUNUKU 的中途貓；只能刪除今天、同一家店登記的紀錄（登記錯時用）。
  */
 
 export const FOSTER_FILTER = `_type == "cat" && brand == "nukunuku" && !(status in ["resident", "graduated"]) && !(_id in path("drafts.**"))`;
-
-/** 密碼比對（櫃檯密碼 CHECKIN_COUNTER_PIN）；沒有設定時一律拒絕 */
-export function pinOk(pin: unknown) {
-  const real = process.env.CHECKIN_COUNTER_PIN;
-  if (!real || typeof pin !== "string") return false;
-  const a = Buffer.from(pin.trim());
-  const b = Buffer.from(real);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 export type FosterCat = { _id: string; name: string; status: string; thumb?: string };
 export type Recent = { _id: string; date: string; donor: string; cans: number; cat?: string; hasPhoto: boolean; createdAt: string };
