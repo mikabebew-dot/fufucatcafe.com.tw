@@ -545,3 +545,34 @@
 .ck-pg[data-brand="fufu"] .ck-kids-big { color: #3f6560; }
 .ck-pg[data-brand="fufu"] .ck-kids-do { background: #4f7a72 !important; }
 .ck-pg[data-brand="fufu"] .ck-kids-card img { box-shadow: 0 6px 20px rgb(40 80 70 / .15); }
+
+/* 登記捐罐（/checkin/<店>/cans） */
+.cn-main { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px var(--gutter-r) 48px var(--gutter); display: grid; gap: 16px; }
+.cn-back { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.cn-card { display: grid; gap: 18px; background: var(--surface); border-radius: var(--r-card); padding: 22px 18px; box-shadow: var(--frame); }
+.cn-field { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.cn-field > span, .cn-field > legend { font-weight: 700; font-size: 15px; padding: 0; margin-bottom: 8px; }
+.cn-field > small { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.cn-input { width: 100%; min-height: 52px; padding: 0 14px; border: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1.5px var(--line); background: var(--ground); color: var(--ink); font: inherit; font-size: 17px; }
+.cn-pin { font-size: 26px; letter-spacing: .4em; text-align: center; }
+.cn-stepper { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; max-width: 260px; }
+.cn-stepper button { min-height: 56px; border: 0; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font: inherit; font-size: 26px; cursor: pointer; }
+.cn-stepper button:disabled { opacity: .4; }
+.cn-stepper output { text-align: center; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cn-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.cn-cat { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border: 0; border-radius: var(--r-sm); background: var(--ground); color: var(--ink); font: inherit; font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.cn-cat b { font-weight: 500; line-height: 1.3; }
+.cn-cat.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.cn-thumb { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--ph); font-size: 22px; }
+.cn-file { font: inherit; font-size: 15px; }
+.cn-preview { display: flex; align-items: end; gap: 12px; }
+.cn-preview img { width: 120px; height: 120px; object-fit: cover; border-radius: var(--r-sm); }
+.cn-submit { min-height: 58px; font-size: 18px; }
+.cn-done { padding: 14px 16px; border-radius: var(--r-sm); background: var(--good-bg); color: var(--good); font-weight: 500; }
+.cn-error { padding: 14px 16px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-weight: 500; }
+.cn-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cn-recent li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cn-recent li div { display: grid; }
+.cn-recent small { font-size: 13px; color: var(--muted); }
+.cn-del { display: flex; align-items: center; gap: 6px; flex: none; }
+.cn-danger { min-height: 40px; padding: 0 14px; font-size: 14px; background: #b3261e; }
