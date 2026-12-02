@@ -348,3 +348,14 @@ export const JOIN_QUERY = /* groq */ `*[_id == "joinPage"][0]{
   "translated": ${TR("title")},
   ${SEO}
 }`;
+
+/* ───────── 捐罐牆 ───────── */
+
+export const DONATIONS_QUERY = /* groq */ `{
+  "page": *[_id == "donationWall"][0]{ "title": ${T("title")}, "intro": ${T("intro")}, monthlyGoal, "pointsNote": ${T("pointsNote")}, ${SEO} },
+  "items": *[_type == "canDonation" && defined(date) && cans > 0] | order(date desc, _createdAt desc){
+    _id, date, donor, brand, cans, message,
+    "cat": cat->{ "name": ${T("name")}, brand, "slug": slug.current },
+    photo${IMG}
+  }
+}`;

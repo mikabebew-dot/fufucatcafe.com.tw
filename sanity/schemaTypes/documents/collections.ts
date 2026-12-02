@@ -224,3 +224,69 @@ export const faq = defineType({
     }),
   },
 });
+
+/** 捐罐牆：客人用 LINE 集點卡兌換「捐罐罐」的紀錄 */
+export const canDonation = defineType({
+  name: "canDonation",
+  title: "捐罐紀錄",
+  type: "document",
+  icon: () => "🥫",
+  fields: [
+    defineField({
+      name: "date",
+      title: "兌換日期",
+      type: "date",
+      initialValue: () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date()),
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "donor",
+      title: "捐罐人暱稱",
+      type: "string",
+      description: "會公開在官網。請先問客人想用什麼暱稱；不想公開就填「匿名」。不要填全名或電話。",
+      initialValue: "匿名",
+      validation: (r) => r.required().max(20),
+    }),
+    defineField({
+      name: "brand",
+      title: "集點店家",
+      type: "string",
+      options: { list: BRANDS.map((b) => ({ value: b.id, title: b.name })), layout: "radio", direction: "horizontal" },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "cans",
+      title: "罐數",
+      type: "number",
+      initialValue: 1,
+      validation: (r) => r.required().integer().min(1).max(500),
+    }),
+    defineField({
+      name: "cat",
+      title: "送給哪隻貓",
+      type: "reference",
+      to: [{ type: "cat" }],
+      description: "只列出 NUKUNUKU 的中途貓（可認養、媒合中、休養中），店貓與已畢業的貓不會出現。還沒決定可以先留空，官網會顯示「中途貓們」。",
+      options: { filter: 'brand == "nukunuku" && !(status in ["resident", "graduated"])' },
+      validation: (r) =>
+        r.custom(async (ref: { _ref?: string } | undefined, ctx) => {
+          if (!ref?._ref) return true;
+          const client = ctx.getClient({ apiVersion: "2025-07-01" });
+          const c = await client.fetch<{ brand?: string; status?: string } | null>(`*[_id in [$id, "drafts." + $id]][0]{ brand, status }`, { id: ref._ref });
+          if (!c) return true;
+          return c.brand === "nukunuku" && c.status !== "resident" ? true : "罐罐只捐給 NUKUNUKU 的中途貓，店貓不能選";
+        }),
+    }),
+    defineField({ name: "message", title: "給貓咪的話（選填，會公開）", type: "string", validation: (r) => r.max(60) }),
+    defineField({ name: "photo", title: "貓咪吃罐罐的照片（選填）", type: "imageWithAlt" }),
+  ],
+  orderings: [{ title: "日期（新→舊）", name: "date", by: [{ field: "date", direction: "desc" }] }],
+  preview: {
+    select: { date: "date", donor: "donor", cans: "cans", cat: "cat.name.zh", brand: "brand", media: "photo" },
+    prepare: ({ date, donor, cans, cat, brand, media }) => ({
+      title: `${donor ?? "匿名"} → ${cat ?? "中途貓們"} × ${cans ?? 1} 罐`,
+      subtitle: [date, BRANDS.find((b) => b.id === brand)?.name].filter(Boolean).join("・"),
+      media,
+    }),
+  },
+});
