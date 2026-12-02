@@ -266,8 +266,16 @@ export const canDonation = defineType({
       title: "送給哪隻貓",
       type: "reference",
       to: [{ type: "cat" }],
-      description: "選 NUKUNUKU 的貓。還沒決定可以先留空，官網會顯示「中途貓們」。",
-      options: { filter: 'brand == "nukunuku"' },
+      description: "只列出 NUKUNUKU 的中途貓（可認養、媒合中、休養中），店貓與已畢業的貓不會出現。還沒決定可以先留空，官網會顯示「中途貓們」。",
+      options: { filter: 'brand == "nukunuku" && !(status in ["resident", "graduated"])' },
+      validation: (r) =>
+        r.custom(async (ref: { _ref?: string } | undefined, ctx) => {
+          if (!ref?._ref) return true;
+          const client = ctx.getClient({ apiVersion: "2025-07-01" });
+          const c = await client.fetch<{ brand?: string; status?: string } | null>(`*[_id in [$id, "drafts." + $id]][0]{ brand, status }`, { id: ref._ref });
+          if (!c) return true;
+          return c.brand === "nukunuku" && c.status !== "resident" ? true : "罐罐只捐給 NUKUNUKU 的中途貓，店貓不能選";
+        }),
     }),
     defineField({ name: "message", title: "給貓咪的話（選填，會公開）", type: "string", validation: (r) => r.max(60) }),
     defineField({ name: "photo", title: "貓咪吃罐罐的照片（選填）", type: "imageWithAlt" }),
