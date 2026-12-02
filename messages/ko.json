@@ -243,7 +243,9 @@
     "onlineStore": "온라인 스토어",
     "partners": "제휴 매장",
     "language": "언어",
-    "follow": "팔로우"
+    "follow": "팔로우",
+    "association": "임시보호 협회",
+    "associationName": "중화누쿠냥 임시보호묘 돌봄교육협회"
   },
   "join": {
     "openings": "채용 정보",

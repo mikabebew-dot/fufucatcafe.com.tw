@@ -60,6 +60,12 @@ export async function SiteFooter({ data }: { data: FooterData }) {
           </nav>
 
           <div className="stack" style={{ ["--gap" as string]: "20px" }}>
+            <div>
+              <p className="footer-title">{t("footer.association")}</p>
+              <ul className="footer-links">
+                <li><a href="https://nukucatlove.fufucatcafe.com.tw" target="_blank" rel="noopener noreferrer">{t("footer.associationName")} ↗</a></li>
+              </ul>
+            </div>
             {stores.length > 0 && (
               <div>
                 <p className="footer-title">{t("footer.onlineStore")}</p>
