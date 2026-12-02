@@ -28,6 +28,7 @@ async function shrink(file: File): Promise<Blob> {
 
 export function CansForm({ brand, brandName, logo }: { brand: string; brandName: string; logo: string }) {
   const [cats, setCats] = useState<Cat[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [donor, setDonor] = useState("");
   const [cans, setCans] = useState(1);
@@ -48,6 +49,7 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
       const d = (await res.json()) as { cats: Cat[]; recent: Recent[] };
       setCats(d.cats);
       setRecent(d.recent);
+      setLoaded(true);
       return "ok" as const;
     },
     [brand],
@@ -172,7 +174,8 @@ export function CansForm({ brand, brandName, logo }: { brand: string; brandName:
                 </button>
               ))}
             </div>
-            {cats.length === 0 && <small>後台還沒有狀態是「可認養／媒合中／休養中」的 NUKUNUKU 貓，可以先選「還沒決定」。</small>}
+            {!loaded && <small>貓咪清單載入中…</small>}
+            {loaded && cats.length === 0 && <small>後台還沒有狀態是「可認養／媒合中／休養中」的 NUKUNUKU 貓，可以先選「還沒決定」。</small>}
           </fieldset>
 
           <label className="cn-field">
