@@ -46,6 +46,11 @@ type Cat = {
 /** Google 表單預先填好「想認養哪隻」 */
 const APPLY_ENTRY = "entry.1409116492";
 function applyLink(url: string, name: string) {
+  if (url.includes("nukucatlove.fufucatcafe.com.tw/adopt/apply")) {
+    const u = new URL(url);
+    u.searchParams.set("cat", name);
+    return u.toString();
+  }
   if (!/docs\.google\.com\/forms\/.+\/viewform/.test(url)) return url;
   const u = new URL(url);
   u.searchParams.set("usp", "pp_url");
