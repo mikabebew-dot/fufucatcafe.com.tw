@@ -9,7 +9,7 @@ import { load, todayTaipei } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import type { Img, Seo } from "@/lib/types";
 import { DONATIONS_QUERY } from "@/sanity/lib/queries";
-import { CanShelf, type ShelfCan } from "./CanShelf";
+import { CanWall } from "@/components/CanWall";
 
 type Item = {
   _id: string;
@@ -28,7 +28,6 @@ type Data = {
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ shop?: string }> };
 
 const LOG_LIMIT = 60;
-const SLOTS = 30;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };
@@ -51,13 +50,7 @@ export default async function DonationsPage({ params, searchParams }: Props) {
   const [d, t] = await Promise.all([load<Data>(DONATIONS_QUERY, locale), getTranslations("donations")]);
 
   const items = d?.items ?? [];
-  const goal = Math.max(1, d?.page?.monthlyGoal ?? SLOTS);
   const today = todayTaipei();
-  const ym = today.slice(0, 7);
-  const sum = (list: Item[]) => list.reduce((s, x) => s + (x.cans || 0), 0);
-  const total = sum(items);
-  const month = sum(items.filter((x) => x.date.startsWith(ym)));
-
   const nf = new Intl.NumberFormat(locale);
 
   const byCat = new Map<string, { name: string; href?: string; n: number }>();
@@ -76,34 +69,13 @@ export default async function DonationsPage({ params, searchParams }: Props) {
     const [y, m, dd] = s.split("-");
     return y === today.slice(0, 4) ? `${+m}/${+dd}` : `${y}/${+m}/${+dd}`;
   };
-  // 一罐一格：本月的捐罐依時間先後展開成一罐一罐，最多 30 格
-  const shelfCans: ShelfCan[] = [];
-  for (const x of items.filter((x) => x.date.startsWith(ym)).reverse()) {
-    for (let k = 0; k < (x.cans || 0) && shelfCans.length < SLOTS; k++) {
-      shelfCans.push({ cat: x.cat?.name ?? t("fosterCats"), donor: x.donor, date: fmtDate(x.date) });
-    }
-  }
   const brandName = (id: string) => BRANDS.find((b) => b.id === id)?.name ?? id;
 
   return (
     <>
       <PageHead title={d?.page?.title || t("title")} intro={d?.page?.intro || t("intro")} />
       <div className="wrap donations" data-brand="nukunuku">
-        <section className="donate-hero">
-          <div>
-            <p className="label">{t("total")}</p>
-            <p className="big tabular">{nf.format(total)}<small>{t("unit", { count: "" }).trim()}</small></p>
-            <div className="goal">
-              <div className="row">
-                <span>{t("monthGoal", { month: +ym.slice(5) })}</span>
-                <span className="tabular">{nf.format(month)} / {t("unit", { count: nf.format(goal) })}</span>
-              </div>
-              <div className="meter"><i style={{ width: `${Math.min(100, (month / goal) * 100)}%` }} /></div>
-            </div>
-            {d?.page?.pointsNote && <p className="points-note">{d.page.pointsNote}</p>}
-          </div>
-          <CanShelf cans={shelfCans} label={t("shelf")} hint={t("tapHint")} />
-        </section>
+        <CanWall locale={locale} />
 
         {photos.length > 0 && (
           <section className="section">

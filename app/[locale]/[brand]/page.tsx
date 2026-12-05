@@ -4,6 +4,7 @@ import { CatCard, NewsList, SectionHead, Steps, StoryCard, Untranslated } from "
 import { JsonLd } from "@/components/JsonLd";
 import { RichText } from "@/components/RichText";
 import { SanityImage } from "@/components/SanityImage";
+import { CanWall } from "@/components/CanWall";
 import { InfoCard, PriceTable, RulesList } from "@/components/visit";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -133,6 +134,9 @@ export default async function BrandPage({ params }: Props) {
               <div><Link className="btn" href={`/${brand}/adoption`}>{t("adoption.requirements")} →</Link></div>
             </div>
           </section>
+          <div className="wrap section">
+            <CanWall locale={locale} link title={t("nav.donations")} />
+          </div>
           {!!d?.stories?.length && (
             <section className="wrap section">
               <SectionHead title={t("graduates.title")} href={`/${brand}/graduates`} linkLabel={t("common.viewAll")} />

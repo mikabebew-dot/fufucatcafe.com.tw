@@ -568,6 +568,8 @@ p { margin: 0; }
 /* 捐罐牆 */
 .donate-hero { display: grid; gap: 20px; align-items: center; padding: 28px 22px; border-radius: var(--r-section); background: var(--accent); color: var(--on-accent); }
 @media (min-width: 860px) { .donate-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; padding: 40px; } }
+.donate-hero .donate-title { font-size: 22px; margin-bottom: 14px; color: var(--on-accent); }
+.donate-hero .donate-btn { background: var(--on-accent); color: var(--accent); }
 .donate-hero .label { color: color-mix(in srgb, var(--on-accent) 82%, transparent); }
 .donate-hero .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(64px, 12vw, 112px); line-height: 1; margin-top: 6px; white-space: nowrap; }
 .donate-hero .big small { font-size: .3em; margin-left: 8px; }
