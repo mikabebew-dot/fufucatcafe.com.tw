@@ -90,7 +90,8 @@ export default async function DonationsPage({ params, searchParams }: Props) {
   const sum = (list: Item[]) => list.reduce((s, x) => s + (x.cans || 0), 0);
   const total = sum(items);
   const month = sum(items.filter((x) => x.date.startsWith(ym)));
-  const filled = Math.min(SLOTS, Math.round((month / goal) * SLOTS));
+  // 有捐就至少放上一罐（目標 100 罐、30 格時，1 罐只佔 0.3 格，四捨五入會變 0）
+  const filled = Math.min(SLOTS, Math.ceil((month / goal) * SLOTS));
   const nf = new Intl.NumberFormat(locale);
 
   const byCat = new Map<string, { name: string; href?: string; n: number }>();
