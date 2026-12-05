@@ -101,7 +101,8 @@ export async function recordConfirm(input: ConfirmInput) {
     })
     .patch(id, (p) =>
       p
-        .setIfMissing({ entries: [], langs: {} })
+        // 當天紀錄可能先由「貓咪介紹點閱」等其他動作建立，缺少計數欄位時先補 0，否則 inc 會失敗
+        .setIfMissing({ entries: [], langs: {}, groups: 0, guests: 0, planShort: 0, planLong: 0 })
         .inc({ groups: 1, guests: input.short + input.long, planShort: input.short, planLong: input.long })
         .setIfMissing({ [`langs.${input.lang}`]: 0 })
         .inc({ [`langs.${input.lang}`]: 1 })
@@ -119,7 +120,11 @@ export async function recordAdoptClick(brand: BrandId, cat: string) {
   const key = cat === "page" ? "" : cat.replace(/[^a-z0-9]/gi, "_").slice(0, 60);
   await client
     .transaction()
-    .createIfNotExists({ _id: id, _type: "checkinDayStat", brand, date: taipeiDate(), groups: 0, guests: 0, adoptClicks: 0, adoptPage: 0, catClicks: {}, entries: [] })
+    .createIfNotExists({
+      _id: id, _type: "checkinDayStat", brand, date: taipeiDate(),
+      groups: 0, guests: 0, planShort: 0, planLong: 0, adoptClicks: 0, adoptPage: 0,
+      langs: { zh: 0, en: 0, ja: 0, ko: 0, th: 0, vi: 0, id: 0 }, catClicks: {}, entries: [],
+    })
     .patch(id, (p) => {
       let q = p.setIfMissing({ adoptClicks: 0, adoptPage: 0, fosterViews: 0, catClicks: {} });
       if (cat === "view") return q.inc({ fosterViews: 1 });
