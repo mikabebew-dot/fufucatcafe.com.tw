@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** 罐罐架：本月每捐一份就放上一罐，排滿 = 達成目標 */
+/** 罐罐架：本月每捐 1 罐就放上 1 格（共 30 格） */
 function Shelf({ filled, label }: { filled: number; label: string }) {
   const W = 600, H = 330, rows = 3, per = SLOTS / rows, pad = 18;
   const rowH = (H - pad * 2) / rows, slotW = (W - pad * 2) / per;
@@ -90,8 +90,8 @@ export default async function DonationsPage({ params, searchParams }: Props) {
   const sum = (list: Item[]) => list.reduce((s, x) => s + (x.cans || 0), 0);
   const total = sum(items);
   const month = sum(items.filter((x) => x.date.startsWith(ym)));
-  // 有捐就至少放上一罐（目標 100 罐、30 格時，1 罐只佔 0.3 格，四捨五入會變 0）
-  const filled = Math.min(SLOTS, Math.ceil((month / goal) * SLOTS));
+  // 一罐一格：本月每捐 1 罐就放上 1 格，最多 30 格
+  const filled = Math.min(SLOTS, month);
   const nf = new Intl.NumberFormat(locale);
 
   const byCat = new Map<string, { name: string; href?: string; n: number }>();
