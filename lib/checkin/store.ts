@@ -74,12 +74,13 @@ const newCode = (taken: Set<string>) => {
 };
 
 /** 新增一組確認；回傳確認碼 */
-export async function recordConfirm(input: ConfirmInput) {
+/** backfill：櫃檯事後補登（沒有確認碼，看板顯示「補登」） */
+export async function recordConfirm(input: ConfirmInput, opts: { backfill?: boolean } = {}) {
   const client = checkinClient();
   if (!client) return undefined;
   const id = dayId(input.brand);
   const existing = await client.fetch<string[] | null>(`*[_id == $id][0].entries[].code`, { id });
-  const code = newCode(new Set(existing ?? []));
+  const code = opts.backfill ? "補登" : newCode(new Set(existing ?? []));
   // 客人按「確認入場」就算入場，櫃檯不用再按
   const at = new Date().toISOString();
   const entry: Entry = {
