@@ -272,7 +272,7 @@
     "total": "Cans donated by all of you",
     "unit": "{count} cans",
     "monthGoal": "Goal for month {month}",
-    "shelf": "This month's shelf: each slot is one donation; a full shelf means we reached the goal",
+    "shelf": "This month's shelf: each slot is one can; a full shelf means we reached the goal",
     "byCat": "Whose bowl the cans went to",
     "log": "Donation log",
     "all": "All",
@@ -292,6 +292,7 @@
     "step3": "Trade for a can",
     "step3Text": "When your card is full, choose “donate a can” and tell staff the nickname to show here.",
     "meetCats": "Meet the cats waiting for a home",
-    "more": "Showing the latest {count}"
+    "more": "Showing the latest {count}",
+    "tapHint": "Tap a can to see which cat it's for"
   }
 }

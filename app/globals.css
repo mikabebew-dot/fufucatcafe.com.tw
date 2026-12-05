@@ -577,6 +577,11 @@ p { margin: 0; }
 .donate-hero .meter i { display: block; height: 100%; border-radius: 99px; background: var(--on-accent); }
 .donate-hero .points-note { margin-top: 12px; font-size: 14px; color: color-mix(in srgb, var(--on-accent) 85%, transparent); }
 .can-shelf { width: 100%; height: auto; display: block; }
+.can-shelf .can { cursor: pointer; outline: none; }
+.can-shelf .can.on .tin:first-child, .can-shelf .can:focus-visible .tin:first-child { stroke: #ffe08a; stroke-width: 4; }
+.can-pick { margin: 6px 0 0; min-height: 1.6em; text-align: center; font-size: 15px; color: var(--on-accent); }
+.can-pick b { font-weight: 600; }
+.can-pick small { margin-left: 8px; opacity: .8; }
 .can-shelf .board { fill: #6e2f1d; }
 .can-shelf .slot { fill: none; stroke: rgba(255, 255, 255, .4); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .can-shelf .tin { fill: #fff; }
