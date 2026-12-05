@@ -84,7 +84,7 @@ export default async function DonationsPage({ params, searchParams }: Props) {
   const [d, t] = await Promise.all([load<Data>(DONATIONS_QUERY, locale), getTranslations("donations")]);
 
   const items = d?.items ?? [];
-  const goal = Math.max(1, d?.page?.monthlyGoal ?? 100);
+  const goal = Math.max(1, d?.page?.monthlyGoal ?? SLOTS);
   const today = todayTaipei();
   const ym = today.slice(0, 7);
   const sum = (list: Item[]) => list.reduce((s, x) => s + (x.cans || 0), 0);

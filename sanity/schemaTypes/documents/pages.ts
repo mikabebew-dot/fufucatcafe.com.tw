@@ -325,7 +325,7 @@ export const donationWall = defineType({
       title: "每月目標罐數",
       type: "number",
       description: "官網的罐罐架會依本月已捐罐數慢慢填滿。",
-      initialValue: 100,
+      initialValue: 30,
       validation: (r) => r.required().integer().min(1),
     }),
     defineField({ name: "pointsNote", title: "兌換規則（選填）", type: "l10nString", description: "例如：LINE 集點卡集滿 10 點，可兌換捐 1 罐。留空則顯示預設說明。" }),
