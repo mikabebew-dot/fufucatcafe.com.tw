@@ -8,7 +8,7 @@ import {
 } from "@/lib/checkin/content";
 import type { BrandId } from "@/lib/constants";
 import { PictureGuide } from "./PictureGuide";
-import { WaitPanel, loadTicket, type Status, type Ticket } from "./WaitPanel";
+import { WaitPanel, type Status, type Ticket } from "./WaitPanel";
 
 type Result = { code: string; at: string; short: number; long: number; online: boolean };
 
@@ -88,11 +88,6 @@ export function CheckinFlow({
       /* 無痕模式等情況讀不到也沒關係 */
     }
   }, [data.brand]);
-
-  // 這支手機登記過候位，就繼續顯示號碼
-  useEffect(() => {
-    if (!kiosk) setTicket(loadTicket(data.brand));
-  }, [data.brand, kiosk]);
 
   // 在開頭畫面時每 30 秒看一次是否客滿（櫃檯看板切換後，平板會自動換成候位畫面）
   useEffect(() => {
@@ -190,7 +185,7 @@ export function CheckinFlow({
   }, [kiosk, step, reset]);
 
 
-  const showWait = step === 0 && !bypass && (!!status?.full || !!ticket);
+  const showWait = step === 0 && !bypass && !!status?.full;
 
   const pricePoints = useMemo(() => T.pricePoints[lang].map((s) => s.replace("{capMin}", String(PRICE_CAP_MIN))), [lang]);
 

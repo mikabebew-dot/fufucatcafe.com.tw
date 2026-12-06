@@ -576,3 +576,4 @@
 .cn-recent small { font-size: 13px; color: var(--muted); }
 .cn-del { display: flex; align-items: center; gap: 6px; flex: none; }
 .cn-danger { min-height: 40px; padding: 0 14px; font-size: 14px; background: #b3261e; }
+.ck-ok { margin: 0; padding: 10px 12px; border-radius: 10px; background: #e3f3e8; color: #1f6b3a; font-weight: 700; }

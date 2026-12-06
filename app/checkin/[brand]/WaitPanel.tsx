@@ -50,6 +50,13 @@ export function WaitPanel({
   const [sending, setSending] = useState(false);
   const [info, setInfo] = useState<Info | null>(null);
   const [ended, setEnded] = useState<"cancelled" | "seated" | null>(null);
+  // 登記完不顯示號碼，畫面維持可以登記，只短暫顯示「已登記」
+  const [justJoined, setJustJoined] = useState(false);
+  useEffect(() => {
+    if (!justJoined) return;
+    const t = setTimeout(() => setJustJoined(false), 8000);
+    return () => clearTimeout(t);
+  }, [justJoined]);
 
   const poll = useCallback(async () => {
     if (!ticket) return;
@@ -103,11 +110,9 @@ export function WaitPanel({
       });
       const j = (await res.json()) as { saved?: boolean; key?: string; no?: number };
       if (!res.ok || !j.saved || !j.key || !j.no) throw new Error();
-      const t = { key: j.key, no: j.no };
-      if (!kiosk) saveTicket(brand, t);
-      setTicket(t);
       setPhone("");
-      setInfo(null);
+      setSize(2);
+      setJustJoined(true);
     } catch {
       setErr(tr(T.waitFail, lang));
     } finally {
@@ -219,6 +224,7 @@ export function WaitPanel({
             <button type="button" onClick={() => setSize(Math.min(20, size + 1))} aria-label="+">+</button>
           </div>
         </div>
+        {justJoined && <p className="ck-ok" role="status">✓ {tr(T.waitDone, lang)}</p>}
         {err && <p className="ck-err" role="alert">{err}</p>}
         <button type="button" className="btn btn-block" onClick={join} disabled={sending || !phone.trim()}>
           {sending ? tr(T.sending, lang) : tr(T.waitSubmit, lang)}
