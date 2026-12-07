@@ -42,8 +42,8 @@ export async function GET(req: NextRequest) {
   try {
     const day = await getToday(brand);
     if (day === undefined) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-    const entries = [...(day?.entries ?? [])].reverse().map(({ _key, code, at, lang, short, long, entered, enteredAt, leftAt }) => ({
-      key: _key, code, at, lang, short, long, entered: !!entered, enteredAt: enteredAt ?? null, leftAt: leftAt ?? null,
+    const entries = [...(day?.entries ?? [])].reverse().map(({ _key, code, at, lang, short, long, entered, enteredAt, leftAt, regular }) => ({
+      key: _key, code, at, lang, short, long, entered: !!entered, enteredAt: enteredAt ?? null, leftAt: leftAt ?? null, regular: !!regular,
     }));
     return NextResponse.json(
       { date: day?.date ?? null, groups: day?.groups ?? 0, guests: day?.guests ?? 0, planShort: day?.planShort ?? 0, planLong: day?.planLong ?? 0, entries },

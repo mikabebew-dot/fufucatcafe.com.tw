@@ -7,7 +7,7 @@ import { useClient } from "sanity";
 
 type Day = {
   _id: string; brand: "fufu" | "nukunuku"; date: string;
-  groups?: number; guests?: number; planShort?: number; planLong?: number;
+  groups?: number; guests?: number; planShort?: number; planLong?: number; regulars?: number;
   langs?: Record<string, number>; adoptClicks?: number; adoptPage?: number; fosterViews?: number; catClicks?: Record<string, number>;
 };
 type Cat = { slug: string; name: string };
@@ -67,7 +67,7 @@ export function CheckinDashboard() {
     try {
       const r = await client.fetch<{ days: Day[]; cats: Cat[] }>(`{
         "days": *[_type == "checkinDayStat" && _id in path("checkin.day.**")] | order(date desc)[0...400]{
-          _id, brand, date, groups, guests, planShort, planLong, langs, adoptClicks, adoptPage, fosterViews, catClicks
+          _id, brand, date, groups, guests, planShort, planLong, regulars, langs, adoptClicks, adoptPage, fosterViews, catClicks
         },
         "cats": *[_type == "cat" && brand == "nukunuku" && defined(slug.current) && !(_id in path("drafts.**"))]{ "slug": slug.current, "name": name.zh }
       }`);
@@ -91,12 +91,13 @@ export function CheckinDashboard() {
   }, [days, brand, range]);
 
   const sum = useMemo(() => {
-    const t = { groups: 0, guests: 0, short: 0, long: 0, adopt: 0, adoptPage: 0, views: 0, langs: { zh: 0, en: 0, ja: 0, ko: 0, th: 0, vi: 0, id: 0 } as Record<string, number>, cat: {} as Record<string, number> };
+    const t = { groups: 0, guests: 0, short: 0, long: 0, regulars: 0, adopt: 0, adoptPage: 0, views: 0, langs: { zh: 0, en: 0, ja: 0, ko: 0, th: 0, vi: 0, id: 0 } as Record<string, number>, cat: {} as Record<string, number> };
     for (const d of rows) {
       t.groups += d.groups ?? 0;
       t.guests += d.guests ?? 0;
       t.short += d.planShort ?? 0;
       t.long += d.planLong ?? 0;
+      t.regulars += d.regulars ?? 0;
       t.adopt += d.adoptClicks ?? 0;
       t.adoptPage += d.adoptPage ?? 0;
       t.views += d.fosterViews ?? 0;
@@ -112,9 +113,9 @@ export function CheckinDashboard() {
 
   const exportCsv = () =>
     downloadCsv(`入場紀錄_${new Date().toISOString().slice(0, 10)}.csv`, [
-      ["日期", "店", "確認組數", "確認人數", "短暫停留人數", "悠閒停留人數", "中文組", "英文組", "日文組", "韓文組", "泰文組", "越南文組", "印尼文組", "等家孩子頁瀏覽", "中途貓介紹點閱", "認養流程點閱"],
+      ["日期", "店", "確認組數", "確認人數", "短暫停留人數", "悠閒停留人數", "常客快速入場組", "中文組", "英文組", "日文組", "韓文組", "泰文組", "越南文組", "印尼文組", "等家孩子頁瀏覽", "中途貓介紹點閱", "認養流程點閱"],
       ...rows.map((d) => [
-        d.date, BRAND_NAME[d.brand], d.groups ?? 0, d.guests ?? 0, d.planShort ?? 0, d.planLong ?? 0,
+        d.date, BRAND_NAME[d.brand], d.groups ?? 0, d.guests ?? 0, d.planShort ?? 0, d.planLong ?? 0, d.regulars ?? 0,
         d.langs?.zh ?? 0, d.langs?.en ?? 0, d.langs?.ja ?? 0, d.langs?.ko ?? 0, d.langs?.th ?? 0, d.langs?.vi ?? 0, d.langs?.id ?? 0, d.fosterViews ?? 0, d.adoptClicks ?? 0, d.adoptPage ?? 0,
       ]),
     ]);
@@ -154,8 +155,9 @@ export function CheckinDashboard() {
             <div style={s.tiles}>
               <div style={s.tile}><span style={s.big}>{sum.groups}</span><span style={s.small}>完成確認組數</span></div>
               <div style={s.tile}><span style={s.big}>{sum.guests}</span><span style={s.small}>完成確認人數</span></div>
-              <div style={s.tile}><span style={s.big}>{pct(foreign, sum.groups)}%</span><span style={s.small}>使用外語的組（英日韓）</span></div>
+              <div style={s.tile}><span style={s.big}>{pct(foreign, sum.groups)}%</span><span style={s.small}>使用外語的組</span></div>
               <div style={s.tile}><span style={s.big}>{pct(sum.long, sum.guests)}%</span><span style={s.small}>選悠閒停留的人</span></div>
+              <div style={s.tile}><span style={s.big}>{sum.regulars}</span><span style={s.small}>常客快速入場（組）</span></div>
               <div style={s.tile}><span style={s.big}>{sum.views}</span><span style={s.small}>「等家的孩子」頁瀏覽</span></div>
               <div style={s.tile}><span style={s.big}>{sum.adopt}</span><span style={s.small}>中途貓介紹點閱</span></div>
               <div style={s.tile}><span style={s.big}>{sum.adoptPage}</span><span style={s.small}>認養流程點閱</span></div>

@@ -24,6 +24,8 @@ export const dayId = (brand: BrandId, date = taipeiDate()) => `checkin.day.${bra
 export type Entry = {
   _key: string; code: string; at: string; lang: Lang; short: number; long: number;
   entered?: boolean; enteredAt?: string; leftAt?: string;
+  /** 常客快速入場 */
+  regular?: boolean;
 };
 export type Day = {
   _id: string;
@@ -33,6 +35,7 @@ export type Day = {
   guests?: number;
   planShort?: number;
   planLong?: number;
+  regulars?: number;
   langs?: Partial<Record<Lang, number>>;
   adoptClicks?: number;
   adoptPage?: number;
@@ -51,7 +54,7 @@ export type Wait = {
   state: WaitState; calledAt?: string; doneAt?: string;
 };
 
-export type ConfirmInput = { brand: BrandId; lang: Lang; short: number; long: number };
+export type ConfirmInput = { brand: BrandId; lang: Lang; short: number; long: number; regular?: boolean };
 
 const int = (v: unknown) => (typeof v === "number" && Number.isInteger(v) ? v : NaN);
 
@@ -62,7 +65,7 @@ export function parseConfirm(body: unknown): ConfirmInput | undefined {
   const long = int(b.long);
   if (typeof b.brand !== "string" || !isBrand(b.brand) || !isLang(b.lang)) return undefined;
   if (!(short >= 0 && long >= 0 && short + long >= 1 && short + long <= 20)) return undefined;
-  return { brand: b.brand, lang: b.lang, short, long };
+  return { brand: b.brand, lang: b.lang, short, long, regular: b.regular === true };
 }
 
 const newCode = (taken: Set<string>) => {
@@ -92,6 +95,7 @@ export async function recordConfirm(input: ConfirmInput, opts: { backfill?: bool
     long: input.long,
     entered: true,
     enteredAt: at,
+    ...(input.regular ? { regular: true } : {}),
   };
   await client
     .transaction()
@@ -103,8 +107,8 @@ export async function recordConfirm(input: ConfirmInput, opts: { backfill?: bool
     .patch(id, (p) =>
       p
         // 當天紀錄可能先由「貓咪介紹點閱」等其他動作建立，缺少計數欄位時先補 0，否則 inc 會失敗
-        .setIfMissing({ entries: [], langs: {}, groups: 0, guests: 0, planShort: 0, planLong: 0 })
-        .inc({ groups: 1, guests: input.short + input.long, planShort: input.short, planLong: input.long })
+        .setIfMissing({ entries: [], langs: {}, groups: 0, guests: 0, planShort: 0, planLong: 0, regulars: 0 })
+        .inc({ groups: 1, guests: input.short + input.long, planShort: input.short, planLong: input.long, regulars: input.regular ? 1 : 0 })
         .setIfMissing({ [`langs.${input.lang}`]: 0 })
         .inc({ [`langs.${input.lang}`]: 1 })
         .append("entries", [entry]),

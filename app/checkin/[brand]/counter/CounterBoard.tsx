@@ -5,7 +5,7 @@ import { WaitBoard } from "./WaitBoard";
 
 type Entry = {
   key: string; code: string; at: string; lang: string; short: number; long: number;
-  entered: boolean; enteredAt: string | null; leftAt: string | null;
+  entered: boolean; enteredAt: string | null; leftAt: string | null; regular?: boolean;
 };
 type Today = { date: string | null; groups: number; guests: number; planShort: number; planLong: number; entries: Entry[] };
 
@@ -166,6 +166,7 @@ export function CounterBoard({
                 <span className="cb-code tabular">{e.code}</span>
                 <div className="cb-meta">
                   <span className="cb-plans">
+                    {e.regular && <span className="cb-chip regular">常客</span>}
                     {e.short > 0 && <span className="cb-chip short">短暫・30 分內 <b className="tabular">{e.short}</b> 人</span>}
                     {e.long > 0 && <span className="cb-chip long">悠閒・40 分以上 <b className="tabular">{e.long}</b> 人</span>}
                   </span>

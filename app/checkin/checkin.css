@@ -577,3 +577,12 @@
 .cn-del { display: flex; align-items: center; gap: 6px; flex: none; }
 .cn-danger { min-height: 40px; padding: 0 14px; font-size: 14px; background: #b3261e; }
 .ck-ok { margin: 0; padding: 10px 12px; border-radius: 10px; background: #e3f3e8; color: #1f6b3a; font-weight: 700; }
+
+/* 常客快速入場 */
+.cb-chip.regular { background: #fff1c9; color: #8a5a00; }
+.ck-foot .ck-quick { margin-top: 8px; min-height: 52px; font-size: 17px; }
+.ck-quick-remind { display: grid; gap: 8px; text-align: center; }
+.ck-quick-remind .ck-price-head { margin: 0; }
+.ck-quick-hug { margin: 0 auto; padding: 6px 14px; border-radius: 10px; background: #fdeae6; color: #a52a1f; font-weight: 700; box-shadow: inset 0 0 0 1.5px #c8382b; width: fit-content; }
+.ck-quick-full { justify-self: center; }
+.ck-quick-remind .ck-meal-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; }

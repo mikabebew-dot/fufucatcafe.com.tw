@@ -68,6 +68,8 @@ export function CheckinFlow({
   const [status, setStatus] = useState<Status | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [bypass, setBypass] = useState(false);
+  // 常客快速入場：跳過費用與店規說明，一頁選人數＋勾選就完成
+  const [quick, setQuick] = useState(false);
 
   // 語言：網址 ?lang= 或瀏覽器語言；?kiosk=1 是櫃檯平板模式（完成後可換下一組）
   useEffect(() => {
@@ -126,7 +128,7 @@ export function CheckinFlow({
       const res = await fetch("/api/checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand: data.brand, lang, short, long }),
+        body: JSON.stringify({ brand: data.brand, lang, short, long, regular: quick }),
       });
       const j = (await res.json()) as { saved?: boolean; code?: string; at?: string };
       if (!res.ok || !j.saved || !j.code) throw new Error("not saved");
@@ -158,6 +160,7 @@ export function CheckinFlow({
     setPicOpen(false);
     setMinutes(60);
     setBypass(false);
+    setQuick(false);
     setStep(0);
   }, [data.brand]);
 
@@ -186,6 +189,44 @@ export function CheckinFlow({
 
 
   const showWait = step === 0 && !bypass && !!status?.full;
+
+  // 方案人數選擇（一般流程第 2 頁與常客快速入場共用）
+  const plansEl = (
+            <div className="ck-plans">
+              <div className={`ck-plan${short ? " on" : ""}`}>
+                <p className="ck-plan-tag mono">PLAN A</p>
+                <div className="ck-plan-head">
+                  <div>
+                    <p className="ck-plan-title">
+                      <span className="ck-plan-name">{tr(T.shortName, lang)}</span>
+                      <span className="ck-plan-when">{tr(T.shortWhen, lang)}</span>
+                    </p>
+                  </div>
+                  <Stepper value={short} onChange={setShort} label={tr(T.shortName, lang)} />
+                </div>
+                <p className="ck-plan-drinks">
+                  {T.shortDrinks[lang].split("{d}")[0]}
+                  <strong>{data.shortDrinks[lang]}</strong>
+                  {T.shortDrinks[lang].split("{d}")[1]}
+                </p>
+                <p className="ck-small">{tr(T.shortUpgrade, lang)}</p>
+              </div>
+              <div className={`ck-plan${long ? " on" : ""}`}>
+                <p className="ck-plan-tag mono">PLAN B</p>
+                <div className="ck-plan-head">
+                  <div>
+                    <p className="ck-plan-title">
+                      <span className="ck-plan-name">{tr(T.longName, lang)}</span>
+                      <span className="ck-plan-when">{tr(T.longWhen, lang)}</span>
+                    </p>
+                  </div>
+                  <Stepper value={long} onChange={setLong} label={tr(T.longName, lang)} />
+                </div>
+                <p className="ck-plan-drinks"><strong>{tr(T.longDrinks, lang)}</strong></p>
+                <p className="ck-small">{tr(T.longMin, lang, { v: data.longMin })}</p>
+              </div>
+            </div>
+  );
 
   const pricePoints = useMemo(() => T.pricePoints[lang].map((s) => s.replace("{capMin}", String(PRICE_CAP_MIN))), [lang]);
 
@@ -278,7 +319,30 @@ export function CheckinFlow({
           </section>
         )}
 
-        {step === 1 && (
+        {step === 1 && quick && (
+          <section className="ck-stack ck-quickpage">
+            <header className="ck-head">
+              <p className="ck-eyebrow2" data-text="REGULARS · QUICK CHECK-IN" />
+              <h1>{tr(T.quickTitle, lang)}</h1>
+              <p className="ck-sub">{tr(T.quickSub, lang)}</p>
+            </header>
+            <div className="ck-card ck-quick-remind">
+              <p className="ck-price-head">{tr(T.priceHead, lang, { p: data.per10, cap })}</p>
+              <p className="ck-meal-tag"><span aria-hidden="true">🍽 </span>{tr(T.mealTag, lang)}</p>
+              <p className="ck-quick-hug">⚠ {tr(RULES[0].title, lang)}</p>
+              {data.brand === "nukunuku" && <p className="ck-note-strong">{tr(T.childWithParent, lang)}</p>}
+            </div>
+            <h2>{tr(T.planTitle, lang)}</h2>
+            {plansEl}
+            <label className="ck-agree">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              <span>{tr(T.quickAgree, lang)}</span>
+            </label>
+            <button type="button" className="ck-textlink ck-quick-full" onClick={() => { setQuick(false); setAgree(false); }}>{tr(T.quickFull, lang)}</button>
+          </section>
+        )}
+
+        {step === 1 && !quick && (
           <section className="ck-stack">
             <header className="ck-head">
               <p className="ck-eyebrow2" data-text="STEP 02 · MINIMUM CHARGE & DRINKS" />
@@ -297,40 +361,7 @@ export function CheckinFlow({
             <div className="ck-planbox">
             <h2>{tr(T.planTitle, lang)}</h2>
             <p className="ck-muted">{tr(T.planHint, lang)}</p>
-            <div className="ck-plans">
-              <div className={`ck-plan${short ? " on" : ""}`}>
-                <p className="ck-plan-tag mono">PLAN A</p>
-                <div className="ck-plan-head">
-                  <div>
-                    <p className="ck-plan-title">
-                      <span className="ck-plan-name">{tr(T.shortName, lang)}</span>
-                      <span className="ck-plan-when">{tr(T.shortWhen, lang)}</span>
-                    </p>
-                  </div>
-                  <Stepper value={short} onChange={setShort} label={tr(T.shortName, lang)} />
-                </div>
-                <p className="ck-plan-drinks">
-                  {T.shortDrinks[lang].split("{d}")[0]}
-                  <strong>{data.shortDrinks[lang]}</strong>
-                  {T.shortDrinks[lang].split("{d}")[1]}
-                </p>
-                <p className="ck-small">{tr(T.shortUpgrade, lang)}</p>
-              </div>
-              <div className={`ck-plan${long ? " on" : ""}`}>
-                <p className="ck-plan-tag mono">PLAN B</p>
-                <div className="ck-plan-head">
-                  <div>
-                    <p className="ck-plan-title">
-                      <span className="ck-plan-name">{tr(T.longName, lang)}</span>
-                      <span className="ck-plan-when">{tr(T.longWhen, lang)}</span>
-                    </p>
-                  </div>
-                  <Stepper value={long} onChange={setLong} label={tr(T.longName, lang)} />
-                </div>
-                <p className="ck-plan-drinks"><strong>{tr(T.longDrinks, lang)}</strong></p>
-                <p className="ck-small">{tr(T.longMin, lang, { v: data.longMin })}</p>
-              </div>
-            </div>
+            {plansEl}
             {/* 圖片版說明（Canva 店規插圖；NUKUNUKU 含小朋友版） */}
             <button type="button" className="ck-pg-open" onClick={() => setPicOpen(true)}>
               <span className="ck-pg-open-icon" aria-hidden="true">🖼️</span>
@@ -445,8 +476,21 @@ export function CheckinFlow({
       )}
       {step < 3 && !showWait && (
         <footer className="ck-foot">
-          {step === 0 && !showWait && <button type="button" className="btn btn-block ck-cta" onClick={() => setStep(1)}>{tr(T.startLong, lang)} ›</button>}
-          {step === 1 && (
+          {step === 0 && !showWait && (
+            <>
+              <button type="button" className="btn btn-block ck-cta" onClick={() => { setQuick(false); setStep(1); }}>{tr(T.startLong, lang)} ›</button>
+              <button type="button" className="btn btn-ghost btn-block ck-quick" onClick={() => { setQuick(true); setAgree(false); setStep(1); }}>⚡ {tr(T.quickBtn, lang)} ›</button>
+            </>
+          )}
+          {step === 1 && quick && (
+            <div className="btn-row ck-row">
+              <button type="button" className="btn btn-ghost" onClick={() => { setQuick(false); setStep(0); }}>‹ {tr(T.back, lang)}</button>
+              <button type="button" className="btn" onClick={submit} disabled={party < 1 || !agree || sending}>
+                {sending ? tr(T.sending, lang) : party < 1 ? tr(T.needPeople, lang) : `${tr(T.finish, lang)}・${tr(T.partyTotal, lang, { n: party })}`}
+              </button>
+            </div>
+          )}
+          {step === 1 && !quick && (
             <div className="btn-row ck-row">
               <button type="button" className="btn btn-ghost" onClick={() => setStep(0)}>‹ {tr(T.back, lang)}</button>
               <button type="button" className="btn" onClick={() => setStep(2)} disabled={party < 1}>
