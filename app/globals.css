@@ -636,9 +636,14 @@ p { margin: 0; }
 .fmap-detail h3 { font: 800 26px/1.1 var(--font-baloo), "Baloo 2", var(--font-sans); margin: 0 0 6px; color: var(--fm-ink); }
 .fmap-desc { margin: 0; color: var(--fm-mute); }
 .fmap-warn { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--fm-peach); color: #8a2f17; font-size: 15px; }
-.fmap-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin-top: 16px; }
-@media (min-width: 1024px) { .fmap-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; } }
-.fmap-cats .cat-card .meta b { color: var(--fm-ink); }
+.fmap-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-top: 14px; }
+.fmap-mc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 12px; background: var(--fm-card); color: var(--fm-ink); text-align: center; text-decoration: none; font-size: 14px; transition: transform .2s; }
+.fmap-mc:hover { transform: translateY(-2px); }
+.fmap-mc:focus-visible { outline: 3px solid var(--fm-or); outline-offset: 2px; }
+.fmap-mc .img { position: relative; display: block; width: 64px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--fm-peach); margin-bottom: 6px; }
+.fmap-mc .img img { width: 100%; height: 100%; object-fit: cover; }
+.fmap-mc b { font-weight: 500; }
+.fmap-mc small { font-size: 13px; color: var(--fm-mute); }
 
 /* ───────── 互動：配對測驗 ───────── */
 .match-box { padding: 22px 20px; border-radius: var(--r-section); background: var(--surface); box-shadow: var(--frame); }

@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CatCard } from "@/components/blocks";
+import { SanityImage } from "@/components/SanityImage";
+import { Link } from "@/i18n/navigation";
 import type { FloorCat } from "@/lib/types";
 
 const FLOORS = [5, 4, 3, 2] as const;
 type Floor = (typeof FLOORS)[number];
 
 /**
- * NUKUNUKU 樓層地圖：左邊是有屋頂的樓層大樓，點樓層後右邊列出這層的貓（官網貓咪卡片）。
+ * NUKUNUKU 樓層地圖：左邊是有屋頂的樓層大樓，點樓層後右邊列出這層的貓（小卡片：官網貓咪照片＋名字＋狀態）。
  * 5 樓是隔離區，提醒客人不開放上樓。
  */
 export function FloorMap({ cats }: { cats: FloorCat[] }) {
@@ -37,7 +38,13 @@ export function FloorMap({ cats }: { cats: FloorCat[] }) {
         <p className={floor === 5 ? "fmap-warn" : "fmap-desc"}>{t(`floorDesc${floor}` as "floorDesc2")}</p>
         {list.length ? (
           <div className="fmap-cats">
-            {list.map((c) => <CatCard key={c._id} cat={{ ...c, summary: c.summary ?? null }} />)}
+            {list.map((c) => (
+              <Link key={c._id} href={`/nukunuku/cats/${c.slug}`} className="fmap-mc">
+                <span className="img"><SanityImage image={c.cover} aspect={1} sizes="96px" /></span>
+                <b>{c.name}</b>
+                <small>{c.status === "adoptable" || c.status === "matching" ? t("adoptable") : t("resident")}</small>
+              </Link>
+            ))}
           </div>
         ) : (
           <p className="notice">{t("floorEmpty")}</p>
