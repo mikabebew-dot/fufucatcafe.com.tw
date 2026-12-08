@@ -13,6 +13,8 @@ const NAV = [
   { href: "/visit", key: "visit" },
   { href: "/cats", key: "cats" },
   { href: "/nukunuku/adoption", key: "adoption" },
+  { href: "/nukunuku/floors", key: "floors", drawerOnly: true },
+  { href: "/nukunuku/match", key: "match", drawerOnly: true },
   { href: "/news", key: "news" },
   { href: "/faq", key: "faq" },
   { href: "/playroom", key: "playroom" },
@@ -24,7 +26,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   const current = (href: string) =>
-    (href === "/nukunuku" ? pathname === href || (pathname.startsWith("/nukunuku/") && !pathname.startsWith("/nukunuku/adoption")) : pathname.startsWith(href))
+    (href === "/nukunuku" ? pathname === href || (pathname.startsWith("/nukunuku/") && !["/nukunuku/adoption", "/nukunuku/floors", "/nukunuku/match"].some((p) => pathname.startsWith(p))) : pathname.startsWith(href))
       ? "page"
       : undefined;
 
@@ -39,7 +41,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
           <span>{siteName}</span>
         </Link>
         <nav className="desktop-nav" aria-label={t("main")}>
-          {NAV.filter((n) => n.key !== "visit").map((n) => (
+          {NAV.filter((n) => n.key !== "visit" && !("drawerOnly" in n)).map((n) => (
             <Link key={n.href} href={n.href} aria-current={current(n.href)}>
               {t(n.key)}
             </Link>

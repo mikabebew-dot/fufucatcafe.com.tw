@@ -26,7 +26,9 @@
     "skip": "跳到主要內容",
     "main": "主選單",
     "footerNav": "頁尾選單",
-    "brandNav": "{brand} 頁面"
+    "brandNav": "{brand} 頁面",
+    "floors": "樓層地圖",
+    "match": "配對測驗"
   },
   "common": {
     "readMore": "閱讀更多",
@@ -352,6 +354,13 @@
     "tipVisit": "來店前先看看營業時間和交通方式喔。",
     "tipNuku": "NUKUNUKU 的貓都在等你，可以先看樓層地圖找牠們。",
     "tipFufu": "FUFU 的店貓個性都不一樣，點進去認識牠們吧。",
-    "tipDefault": "有問題可以按下面的 LINE 問我們喔。"
+    "tipDefault": "有問題可以按下面的 LINE 問我們喔。",
+    "entryTitle": "跟店裡的貓咪玩一下",
+    "entryFloors": "NUKUNUKU 樓層地圖",
+    "entryFloorsText": "點樓層，看看每層住了哪些貓",
+    "entryMatch": "中途貓配對測驗",
+    "entryMatchText": "回答 5 題，找到跟你最合的貓",
+    "entryFortune": "擼貓抽籤",
+    "entryFortuneText": "摸摸貓咪，抽一支今天的貓咪籤"
   }
 }

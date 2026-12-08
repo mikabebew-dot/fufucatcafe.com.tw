@@ -671,3 +671,13 @@ p { margin: 0; }
   .nuku-bubble { max-width: 180px; font-size: 13px; }
   .nuku-head { width: 56px; height: 62px; }
 }
+
+/* 首頁：互動入口卡片 */
+.play-entries { display: grid; gap: 10px; }
+@media (min-width: 768px) { .play-entries { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.play-entry { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; border-radius: var(--r-card); background: var(--nuku-peach); color: var(--nuku-rust-text); text-decoration: none; transition: transform .2s; }
+.play-entry:hover { transform: translateY(-2px); }
+.play-entry:focus-visible { outline: 3px solid var(--nuku-rust); outline-offset: 2px; }
+.play-entry .ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 22px; }
+.play-entry b { display: block; font-weight: 700; }
+.play-entry .small { display: block; color: color-mix(in srgb, var(--nuku-rust-text) 78%, transparent); }

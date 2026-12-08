@@ -109,6 +109,25 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
+      {/* 3.2 互動入口：樓層地圖、配對測驗、抽籤 */}
+      <section className="wrap section">
+        <h2 className="eyebrow" style={{ marginBottom: 10 }}>{t("interactive.entryTitle")}</h2>
+        <div className="play-entries">
+          <a href="#floors" className="play-entry">
+            <span className="ico" aria-hidden="true">🏠</span>
+            <span><b>{t("interactive.entryFloors")}</b><span className="small muted">{t("interactive.entryFloorsText")}</span></span>
+          </a>
+          <Link href="/nukunuku/match" className="play-entry">
+            <span className="ico" aria-hidden="true">💞</span>
+            <span><b>{t("interactive.entryMatch")}</b><span className="small muted">{t("interactive.entryMatchText")}</span></span>
+          </Link>
+          <Link href="/playroom/aimao-fortune" className="play-entry">
+            <span className="ico" aria-hidden="true">🎋</span>
+            <span><b>{t("interactive.entryFortune")}</b><span className="small muted">{t("interactive.entryFortuneText")}</span></span>
+          </Link>
+        </div>
+      </section>
+
       {/* 3.5 來店限定冒險：守護貓咪城市 */}
       {d?.quest && (
         <section className="wrap section">

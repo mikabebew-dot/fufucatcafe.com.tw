@@ -371,7 +371,10 @@ export const DONATIONS_QUERY = /* groq */ `{
   }
 }`;
 
-/* ───────── 互動：配對測驗 ───────── */
+/* ───────── 互動：樓層地圖、配對測驗 ───────── */
+
+export const FLOORS_QUERY = FLOOR_CATS;
+
 
 export const MATCH_QUERY = /* groq */ `{
   "cats": *[_type == "cat" && brand == "nukunuku" && status == "adoptable" && defined(slug.current)] ${CAT_SORT} ${FLOOR_CAT},

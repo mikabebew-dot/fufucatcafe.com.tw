@@ -52,6 +52,8 @@ export async function SiteFooter({ data }: { data: FooterData }) {
               <li><Link href="/cats">{t("nav.cats")}</Link></li>
               <li><Link href="/nukunuku/adoption">{t("nav.adoption")}</Link></li>
               <li><Link href="/nukunuku/graduates">{t("nav.graduates")}</Link></li>
+              <li><Link href="/nukunuku/floors">{t("nav.floors")}</Link></li>
+              <li><Link href="/nukunuku/match">{t("nav.match")}</Link></li>
               <li><Link href="/news">{t("nav.news")}</Link></li>
               <li><Link href="/faq">{t("nav.faq")}</Link></li>
               <li><Link href="/playroom">{t("nav.playroom")}</Link></li>

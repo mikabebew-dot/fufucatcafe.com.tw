@@ -26,7 +26,9 @@
     "skip": "본문으로 건너뛰기",
     "main": "주 메뉴",
     "footerNav": "하단 메뉴",
-    "brandNav": "{brand} 페이지"
+    "brandNav": "{brand} 페이지",
+    "floors": "Floor map",
+    "match": "Cat match quiz"
   },
   "common": {
     "readMore": "더 보기",
@@ -352,6 +354,13 @@
     "tipVisit": "Check our hours and directions before you come.",
     "tipNuku": "The NUKUNUKU cats are waiting for you. Find them on the floor map.",
     "tipFufu": "Every FUFU cat has its own personality. Tap in and meet them.",
-    "tipDefault": "Questions? Message us on LINE using the buttons below."
+    "tipDefault": "Questions? Message us on LINE using the buttons below.",
+    "entryTitle": "Play with our cats",
+    "entryFloors": "NUKUNUKU floor map",
+    "entryFloorsText": "Tap a floor to see who lives there",
+    "entryMatch": "Foster cat match quiz",
+    "entryMatchText": "Answer 5 questions to find your cat",
+    "entryFortune": "Pet-the-cat fortune",
+    "entryFortuneText": "Pet the cat and draw today's fortune (Chinese only)"
   }
 }
