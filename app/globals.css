@@ -685,3 +685,76 @@ p { margin: 0; }
 .play-entry .ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 22px; }
 .play-entry b { display: block; font-weight: 700; }
 .play-entry .small { display: block; color: color-mix(in srgb, var(--nuku-rust-text) 78%, transparent); }
+
+/* ───────── 滾動式互動頁 /nukunuku/floors（依試玩版排版） ───────── */
+.play-page { --pg-bg: #f6ecdf; --pg-card: #fffaf3; --pg-ink: #2b1d14; --pg-mute: #7a6656; --pg-or: #e2502f; --pg-peach: #fbd9cc; --pg-gr: #1f4a3b; --pg-gr2: #d7e8df; --pg-line: #e6d6c3;
+  background: var(--pg-bg); color: var(--pg-ink); line-height: 1.6; }
+.play-page h1, .play-page h2, .play-page h3 { font-family: var(--font-baloo), "Baloo 2", var(--font-sans); line-height: 1.15; margin: 0 0 .4em; text-wrap: balance; }
+.play-page h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; }
+.pg-band { padding: clamp(32px, 5vw, 64px) max(5vw, 16px); }
+.pg-alt { background: var(--pg-card); }
+.pg-wrap { max-width: 1180px; margin: 0 auto; }
+.pg-lead { color: var(--pg-mute); max-width: 62ch; margin: 0 0 24px; }
+.pg-note { font-size: 13px; color: var(--pg-mute); margin: 14px 0 0; }
+.pg-btn { display: inline-grid; place-items: center; min-height: 44px; padding: 10px 22px; border-radius: 999px; background: var(--pg-or); color: #fff; font-weight: 700; text-decoration: none; }
+.play-page a:focus-visible, .play-page button:focus-visible { outline: 3px solid var(--pg-gr); outline-offset: 2px; }
+
+/* 主視覺 */
+.pg-hero { background: var(--pg-or); color: #fff; overflow: hidden; }
+.pg-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pg-hero h1 { font-size: clamp(34px, 5.5vw, 56px); font-weight: 800; color: #fff; }
+.pg-hero p { opacity: .92; max-width: 46ch; margin: 0; }
+.pg-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.pg-chips a { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
+.pg-chips a:hover { background: rgba(255, 255, 255, .28); }
+.pg-hero svg { width: 100%; height: auto; max-height: 340px; }
+.pg-svg-num { font: 800 18px var(--font-baloo), "Baloo 2", sans-serif; }
+@media (max-width: 600px) { .pg-hero-grid { grid-template-columns: 1fr; } .pg-hero svg { max-height: 220px; } }
+
+/* 靈籤 */
+.pg-ft { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: center; }
+.pg-tube { display: block; width: 150px; height: 220px; margin: 0 auto; position: relative; }
+.pg-tube:hover { animation: pg-shake .7s; }
+.pg-tube .body { position: absolute; bottom: 0; left: 25px; width: 100px; height: 150px; border-radius: 12px 12px 20px 20px; background: var(--pg-gr); box-shadow: inset -14px 0 0 rgba(0, 0, 0, .15); }
+.pg-tube .body::after { content: "籤"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 900 34px var(--font-sans); }
+.pg-tube .st { position: absolute; bottom: 110px; width: 8px; height: 90px; border-radius: 4px; background: #d9b483; }
+@keyframes pg-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
+.pg-slip { background: var(--pg-card); border-radius: 16px; padding: 24px; border: 2px dashed var(--pg-or); }
+.pg-slip .no { font: 800 15px var(--font-baloo), "Baloo 2", sans-serif; color: var(--pg-or); }
+.pg-slip h3 { font-size: 26px; font-weight: 800; }
+.pg-slip ul { margin: 0 0 14px; padding-inline-start: 1.2em; }
+.pg-slip li { margin: 4px 0; }
+@media (max-width: 600px) { .pg-ft { grid-template-columns: 1fr; } }
+
+/* 樓層地圖：在互動頁裡不另外加外框 */
+.play-page .fmap { padding: 0; background: none; border-radius: 0; }
+.play-page .fmap-detail { background: var(--pg-bg); }
+
+/* 配對測驗 */
+.pg-quiz .match-box { max-width: 760px; padding: clamp(20px, 4vw, 36px); border-radius: 20px; background: var(--pg-card); box-shadow: none; border: 2px solid var(--pg-line); }
+.pg-quiz .match-box h3 { font-size: 24px; font-weight: 800; }
+.pg-quiz .match-bar { height: 8px; border-radius: 4px; background: var(--pg-line); margin-bottom: 22px; }
+.pg-quiz .match-bar i { background: var(--pg-or); }
+.pg-quiz .match-opts button { background: var(--pg-bg); border: 2px solid var(--pg-line); border-radius: 12px; padding: 14px 16px; }
+.pg-quiz .match-opts button:hover { box-shadow: none; border-color: var(--pg-or); }
+.pg-quiz .btn { background: var(--pg-or); color: #fff; }
+.pg-quiz .btn-ghost { background: transparent; color: var(--pg-ink); box-shadow: inset 0 0 0 2px var(--pg-line); }
+.pg-quiz .match-tags span { background: var(--pg-gr2); color: var(--pg-gr); font-weight: 700; font-size: 13px; padding: 4px 12px; }
+
+/* 貓咪圖鑑 */
+.pg-flt { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.pg-flt button { font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; background: var(--pg-bg); color: var(--pg-ink); }
+.pg-flt button[aria-pressed="true"] { background: var(--pg-gr); color: #fff; }
+.pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; }
+.pg-cc { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; background: var(--pg-bg); color: var(--pg-ink); text-decoration: none; transition: transform .2s; }
+.pg-cc:hover { transform: translateY(-2px); }
+.pg-cc .img { position: relative; display: block; width: 72px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--pg-peach); }
+.pg-cc .img img { width: 100%; height: 100%; object-fit: cover; }
+.pg-cc b { font: 800 20px/1.2 var(--font-baloo), "Baloo 2", var(--font-sans); margin-top: 4px; }
+.pg-cc .where { font-size: 14px; color: var(--pg-mute); }
+.pg-cc .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg-cc .tags i { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--pg-gr2); color: var(--pg-gr); }
+.pg-badge { align-self: flex-start; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.pg-badge.a { background: var(--pg-peach); color: var(--pg-or); }
+.pg-badge.s { background: var(--pg-gr2); color: var(--pg-gr); }
+.pg-empty { color: var(--pg-mute); padding: 20px 0; }

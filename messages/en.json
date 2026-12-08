@@ -361,6 +361,25 @@
     "entryMatch": "Foster cat match quiz",
     "entryMatchText": "Answer 5 questions to find your cat",
     "entryFortune": "Pet-the-cat fortune",
-    "entryFortuneText": "Pet the cat and draw today's fortune (Chinese only)"
+    "entryFortuneText": "Pet the cat and draw today's fortune (Chinese only)",
+    "playHeroTitle": "Tap around and meet our cats",
+    "playHeroText": "Draw a cat fortune, explore every floor of NUKUNUKU, and take a quiz to find the foster cat that suits you.",
+    "chipFortune": "Fortune",
+    "chipFloors": "Floor map",
+    "chipQuiz": "Cat match",
+    "chipCats": "Our cats",
+    "fortuneTitle": "Nuku Cat Fortune",
+    "fortuneLead": "Pet the lounging cat and the Cat Lover Demon hands you today's cat fortune.",
+    "fortuneTag": "60 cat fortunes · Chinese only",
+    "fortuneGame": "Pet-the-cat fortune",
+    "fortuneF1": "Pet the cat with a little hand to draw, with music and purring sounds",
+    "fortuneF2": "60 fortune verses drawn from cat poems and writings across eras and countries",
+    "fortuneF3": "Save your fortune as an image to share",
+    "fortuneBtn": "Draw a fortune",
+    "fortuneNote": "The fortune game is in Chinese only and opens in a new tab.",
+    "galleryTitle": "Our cats",
+    "galleryLead": "Every cat at FUFU and NUKUNUKU. Filter by café or by whether they're up for adoption.",
+    "filterAll": "All",
+    "galleryEmpty": "No cats in this group right now."
   }
 }

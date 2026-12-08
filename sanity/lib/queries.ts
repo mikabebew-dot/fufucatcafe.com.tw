@@ -377,6 +377,14 @@ export const DONATIONS_QUERY = /* groq */ `{
 
 export const FLOORS_QUERY = FLOOR_CATS;
 
+/** 滾動式互動頁（/nukunuku/floors）：樓層地圖、配對測驗、貓咪圖鑑 */
+export const PLAY_QUERY = /* groq */ `{
+  "floorCats": ${FLOOR_CATS},
+  "matchCats": *[_type == "cat" && brand == "nukunuku" && status == "adoptable" && defined(slug.current)] ${CAT_SORT} ${FLOOR_CAT},
+  "allCats": *[_type == "cat" && status != "graduated" && defined(slug.current)] ${CAT_SORT} ${FLOOR_CAT},
+  "applyUrl": *[_id == "adoptionGuide"][0].applyUrl
+}`;
+
 
 export const MATCH_QUERY = /* groq */ `{
   "cats": *[_type == "cat" && brand == "nukunuku" && status == "adoptable" && defined(slug.current)] ${CAT_SORT} ${FLOOR_CAT},

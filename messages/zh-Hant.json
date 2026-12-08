@@ -361,6 +361,25 @@
     "entryMatch": "中途貓配對測驗",
     "entryMatchText": "回答 5 題，找到跟你最合的貓",
     "entryFortune": "擼貓抽籤",
-    "entryFortuneText": "摸摸貓咪，抽一支今天的貓咪籤"
+    "entryFortuneText": "摸摸貓咪，抽一支今天的貓咪籤",
+    "playHeroTitle": "點點看，認識店裡的貓",
+    "playHeroText": "抽一支貓咪籤、逛 NUKUNUKU 每一層樓、做測驗找到跟你最合的中途貓。",
+    "chipFortune": "線上抽籤",
+    "chipFloors": "樓層地圖",
+    "chipQuiz": "配對測驗",
+    "chipCats": "貓咪圖鑑",
+    "fortuneTitle": "努酷貓靈籤",
+    "fortuneLead": "摸摸躺著的貓，由愛貓魔人發給你今天的貓咪籤。",
+    "fortuneTag": "60 首貓咪籤詩",
+    "fortuneGame": "擼貓抽籤",
+    "fortuneF1": "用小手摸摸貓咪就能抽籤，有音樂和摸貓音效",
+    "fortuneF2": "60 首籤詩，取自古今中外跟貓有關的詩文",
+    "fortuneF3": "抽到的籤可以存成圖片分享",
+    "fortuneBtn": "開始抽籤",
+    "fortuneNote": "點按鈕會在新分頁打開抽籤遊戲。",
+    "galleryTitle": "貓咪圖鑑",
+    "galleryLead": "FUFU 和 NUKUNUKU 的貓都在這裡，可以依店別、能不能認養來篩選。",
+    "filterAll": "全部",
+    "galleryEmpty": "這個分類目前沒有貓咪。"
   }
 }
