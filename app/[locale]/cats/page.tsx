@@ -10,7 +10,7 @@ import type { CatCard as CatCardT, Img, Seo } from "@/lib/types";
 import { CATS_QUERY } from "@/sanity/lib/queries";
 
 type Data = { page: { title?: string; intro?: string; cover?: Img; seo?: Seo } | null; cats: CatCardT[] };
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ shop?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ shop?: string; status?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };
@@ -29,18 +29,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AllCatsPage({ params, searchParams }: Props) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
-  const shop = (await searchParams).shop;
+  const sp = await searchParams;
+  const shop = sp.shop;
   const brand = shop && isBrand(shop) ? shop : null;
-  const [d, t] = await Promise.all([load<Data>(CATS_QUERY, locale, { brand, status: null }), getTranslations("cats")]);
+  const status = sp.status === "adoptable" || sp.status === "resident" ? sp.status : null;
+  const [d, t, ti] = await Promise.all([load<Data>(CATS_QUERY, locale, { brand, status }), getTranslations("cats"), getTranslations("interactive")]);
+  const href = (b: string | null, s: string | null) => {
+    const q = [b && `shop=${b}`, s && `status=${s}`].filter(Boolean).join("&");
+    return q ? `/cats?${q}` : "/cats";
+  };
   return (
     <>
       <PageHead title={d?.page?.title || t("allCats")} intro={d?.page?.intro || t("intro")} cover={d?.page?.cover} />
       <div className="wrap">
         <nav className="filters" aria-label={t("shop")}>
-          <Link href="/cats" aria-current={!brand ? "page" : undefined}>{t("all")}</Link>
+          <Link href={href(null, status)} aria-current={!brand ? "page" : undefined}>{t("all")}</Link>
           {BRANDS.map((b) => (
-            <Link key={b.id} href={`/cats?shop=${b.id}`} aria-current={brand === b.id ? "page" : undefined}>{b.name}</Link>
+            <Link key={b.id} href={href(b.id, status)} aria-current={brand === b.id ? "page" : undefined}>{b.name}</Link>
           ))}
+        </nav>
+        <nav className="filters" aria-label={t("traits")} style={{ marginTop: -12 }}>
+          <Link href={href(brand, null)} aria-current={!status ? "page" : undefined}>{t("all")}</Link>
+          <Link href={href(brand, "adoptable")} aria-current={status === "adoptable" ? "page" : undefined}>{ti("adoptable")}</Link>
+          <Link href={href(brand, "resident")} aria-current={status === "resident" ? "page" : undefined}>{ti("resident")}</Link>
         </nav>
         {d?.cats?.length ? (
           <div className="cat-grid">{d.cats.map((c, i) => <CatCard key={c._id} cat={c} showBrand={!brand} priority={i < 4} />)}</div>

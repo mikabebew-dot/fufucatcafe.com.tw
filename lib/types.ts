@@ -74,3 +74,16 @@ export type FaqItem = { _id: string; category?: string; brand?: string; question
 export type Step = { _key: string; title?: string; text?: string | null; image?: Img };
 export type GameCard = { _id: string; slug: string; url?: string | null; platforms?: string[]; title: string; summary?: string | null; cover?: Img };
 export type Story = { _id: string; slug: string; graduatedAt: string; title?: string | null; catName?: string; familyWords?: string | null; image?: Img };
+
+/** 互動功能（樓層地圖、配對測驗）用的貓咪 */
+export type FloorCat = {
+  _id: string;
+  brand: BrandId;
+  status: CatStatus;
+  slug: string;
+  floor?: number | null;
+  name: string;
+  traits?: string[] | null;
+  traitsZh?: string[] | null;
+  cover?: Img;
+};

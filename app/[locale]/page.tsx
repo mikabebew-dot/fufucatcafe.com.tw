@@ -10,9 +10,10 @@ import type { Locale } from "@/i18n/routing";
 import { BRANDS } from "@/lib/constants";
 import { load } from "@/lib/data";
 import { faqLd, pageMetadata } from "@/lib/seo";
-import type { CatCard as CatCardT, FaqItem, GameCard, Img, NewsCard, Seo, Shop, Step } from "@/lib/types";
+import type { CatCard as CatCardT, FaqItem, FloorCat, GameCard, Img, NewsCard, Seo, Shop, Step } from "@/lib/types";
 import { HOME_QUERY } from "@/sanity/lib/queries";
 import { PlainText } from "@/components/PlainText";
+import { FloorMap } from "@/components/interactive/FloorMap";
 
 type HomeData = {
   page: {
@@ -30,6 +31,7 @@ type HomeData = {
   steps?: Step[];
   cats: CatCardT[];
   waiting: number;
+  floorCats?: FloorCat[];
   news: NewsCard[];
   faqs: FaqItem[];
 };
@@ -157,6 +159,15 @@ export default async function HomePage({ params }: Props) {
         </section>
       )}
 
+      {/* 6.5 NUKUNUKU 樓層地圖（互動） */}
+      {!!d?.floorCats?.length && (
+        <section className="wrap section" id="floors">
+          <SectionHead title={t("interactive.floorTitle")} />
+          <p className="muted small" style={{ marginTop: -6, marginBottom: 16 }}>{t("interactive.floorIntro")}</p>
+          <FloorMap cats={d.floorCats} />
+        </section>
+      )}
+
       {/* 7. NUKUNUKU 認養 */}
       <section className="wrap section" data-brand="nukunuku">
         <div className="panel-accent stack" style={{ ["--gap" as string]: "10px" }}>
@@ -164,6 +175,7 @@ export default async function HomePage({ params }: Props) {
           <h2 style={{ fontSize: 24 }}>{d?.waiting ? t("adoption.waiting", { count: d.waiting }) : t("adoption.title")}</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
             <Link className="btn" href="/nukunuku/adoption">{t("adoption.seeCats")}</Link>
+            <Link className="btn btn-ghost" href="/nukunuku/match">{t("interactive.matchCta")}</Link>
             <Link className="btn btn-ghost" href="/nukunuku/graduates">{t("home.graduatesCta")}</Link>
           </div>
         </div>

@@ -75,6 +75,16 @@ const GAME_CARD = /* groq */ `{
 
 const CAT_SORT = `| order(coalesce(order, 9999) asc, name.zh asc)`;
 
+/** 互動：樓層地圖與配對測驗用的 NUKUNUKU 貓咪（含樓層與個性標籤） */
+const FLOOR_CAT = /* groq */ `{
+  _id, brand, status, "slug": slug.current, floor,
+  "name": ${T("name")},
+  "traits": ${T("traits")},
+  "traitsZh": traits.zh,
+  cover${IMG}
+}`;
+const FLOOR_CATS = `*[_type == "cat" && brand == "nukunuku" && status != "graduated" && defined(slug.current) && floor in [2, 3, 4, 5]] ${CAT_SORT} ${FLOOR_CAT}`;
+
 /* ───────── 全站 ───────── */
 
 export const LAYOUT_QUERY = /* groq */ `{
@@ -116,6 +126,7 @@ export const HOME_QUERY = /* groq */ `{
   "steps": *[_id == "firstVisitGuide"][0].steps[0...3]${STEP},
   "cats": *[_type == "cat" && featured == true && status != "graduated" && defined(slug.current)] ${CAT_SORT} [0...10]${CAT_CARD},
   "waiting": count(*[_type == "cat" && brand == "nukunuku" && status in ["adoptable", "matching"]]),
+  "floorCats": ${FLOOR_CATS},
   "news": *[_type == "news" && defined(slug.current)] | order(pinned desc, publishedAt desc)[0...3]${NEWS_CARD},
   "faqs": *[_type == "faq" && onHome == true] | order(coalesce(order, 9999) asc)[0...4]${FAQ_ITEM}
 }`;
@@ -358,4 +369,11 @@ export const DONATIONS_QUERY = /* groq */ `{
     "cat": cat->{ "name": ${T("name")}, brand, "slug": slug.current },
     photo${IMG}
   }
+}`;
+
+/* ───────── 互動：配對測驗 ───────── */
+
+export const MATCH_QUERY = /* groq */ `{
+  "cats": *[_type == "cat" && brand == "nukunuku" && status == "adoptable" && defined(slug.current)] ${CAT_SORT} ${FLOOR_CAT},
+  "applyUrl": *[_id == "adoptionGuide"][0].applyUrl
 }`;

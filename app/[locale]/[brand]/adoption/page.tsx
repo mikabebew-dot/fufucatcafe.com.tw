@@ -69,6 +69,7 @@ export default async function AdoptionPage({ params }: Props) {
 
       <section className="wrap section">
         <SectionHead title={t("adoption.waitingTitle")} />
+        <p style={{ marginTop: -4, marginBottom: 16 }}><Link className="btn btn-ghost" href={`/${brand}/match`}>{t("interactive.matchCta")} →</Link></p>
         {d?.cats?.length ? (
           <div className="cat-grid">{d.cats.map((c) => <CatCard key={c._id} cat={c} />)}</div>
         ) : (

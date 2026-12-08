@@ -18,6 +18,7 @@ import { SanityLive } from "@/sanity/lib/live";
 import { MobileActionBar } from "@/components/site/MobileActionBar";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAdsTag } from "@/components/GoogleAdsTag";
+import { NukuGuide } from "@/components/interactive/NukuGuide";
 import { LAYOUT_QUERY } from "@/sanity/lib/queries";
 import "../globals.css";
 
@@ -68,6 +69,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main id="main">{children}</main>
           <SiteFooter data={{ siteName, shops: data?.shops ?? [], socials: s?.socials ?? [], footerLinks: s?.footerLinks ?? [] }} />
           <MobileActionBar shops={data?.shops ?? []} />
+          {/* 努酷貓導覽員（互動） */}
+          {!isDraft && <NukuGuide />}
           <JsonLd data={[organizationLd(siteName, s?.socials), websiteLd(siteName, locale)]} />
           {/* 內容發布後自動更新頁面，不需重新部署 */}
           <SanityLive />

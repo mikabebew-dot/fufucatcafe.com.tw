@@ -618,3 +618,56 @@ p { margin: 0; }
 .donate-photos .img { position: relative; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; background: var(--ph); }
 .donate-photos .img img { width: 100%; height: 100%; object-fit: cover; }
 .donate-photos figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+/* ───────── 互動：NUKUNUKU 樓層地圖 ───────── */
+.floor-map { display: grid; gap: 16px; padding: 18px; border-radius: var(--r-section); background: var(--ground); box-shadow: var(--frame); }
+@media (min-width: 768px) { .floor-map { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; padding: 24px; } }
+.floor-building { display: flex; flex-direction: column; gap: 8px; position: relative; padding-top: 26px; }
+.floor-building::before { content: ""; position: absolute; top: 0; left: -6px; right: -6px; height: 30px; background: var(--accent); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.floor-btn { font: inherit; color: var(--ink); text-align: start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 56px; padding: 10px 16px; border: 0; border-radius: var(--r-sm); background: var(--soft); cursor: pointer; transition: transform .2s; }
+.floor-btn b { font-family: var(--font-eyebrow); font-size: 20px; color: var(--accent-text); }
+.floor-btn .count { margin-inline-start: auto; font-size: 13px; color: var(--muted); }
+.floor-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); transform: translateX(6px); }
+.floor-btn[aria-pressed="true"] b, .floor-btn[aria-pressed="true"] .count { color: var(--on-accent); }
+.floor-btn:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.iso-tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); margin-inline-start: 8px; vertical-align: 3px; }
+.floor-btn .iso-tag { margin: 0; }
+.floor-detail h3 { font-size: 22px; margin: 0 0 4px; }
+.floor-warn { margin: 0 0 4px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+.floor-cats { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 10px; }
+.floor-cats a { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; text-decoration: none; color: inherit; }
+.floor-cats .img { position: relative; display: block; width: 84px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--ph); }
+.floor-cats .img img { width: 100%; height: 100%; object-fit: cover; }
+.floor-cats b { font-weight: 500; font-size: 14px; margin-top: 4px; }
+.floor-cats .is-adopt { color: var(--good); }
+
+/* ───────── 互動：配對測驗 ───────── */
+.match-box { padding: 22px 20px; border-radius: var(--r-section); background: var(--surface); box-shadow: var(--frame); }
+.match-box h3 { font-size: 22px; margin: 0; }
+.match-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-bottom: 18px; }
+.match-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.match-opts { display: grid; gap: 10px; margin-top: 16px; }
+.match-opts button { font: inherit; text-align: start; color: var(--ink); min-height: 52px; padding: 12px 16px; border: 0; border-radius: var(--r-sm); background: var(--soft); cursor: pointer; }
+.match-opts button:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.match-opts button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.match-result { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; }
+.match-result .img { position: relative; display: block; width: 120px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--ph); }
+.match-result .img img { width: 100%; height: 100%; object-fit: cover; }
+.match-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.match-tags span { font-size: 12px; padding: 2px 10px; border-radius: 12px; background: var(--good-bg); color: var(--good); }
+.match-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+@media (max-width: 479px) { .match-result { grid-template-columns: 1fr; text-align: center; justify-items: center; } .match-tags { justify-content: center; } }
+
+/* ───────── 互動：努酷貓導覽員 ───────── */
+.nuku-guide { position: fixed; right: var(--gutter-r); bottom: 16px; z-index: 39; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
+.nuku-guide > * { pointer-events: auto; }
+.nuku-bubble { margin: 0; max-width: 230px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.6; box-shadow: 0 0 0 1.5px var(--nuku-rust), 0 6px 18px rgba(0, 0, 0, .12); }
+.nuku-head { width: 72px; height: 80px; padding: 0; border: 0; background: none; cursor: pointer; animation: nuku-bob 2.8s ease-in-out infinite; }
+.nuku-head img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25)); }
+.nuku-head:focus-visible { outline: 3px solid var(--nuku-rust); outline-offset: 2px; border-radius: 12px; }
+@keyframes nuku-bob { 50% { transform: translateY(-5px); } }
+@media (max-width: 767px) {
+  .nuku-guide { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .nuku-bubble { max-width: 180px; font-size: 13px; }
+  .nuku-head { width: 56px; height: 62px; }
+}
