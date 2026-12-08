@@ -81,6 +81,8 @@ const FLOOR_CAT = /* groq */ `{
   "name": ${T("name")},
   "traits": ${T("traits")},
   "traitsZh": traits.zh,
+  "summary": ${T("summary")},
+  gender, birthday,
   cover${IMG}
 }`;
 const FLOOR_CATS = `*[_type == "cat" && brand == "nukunuku" && status != "graduated" && defined(slug.current) && floor in [2, 3, 4, 5]] ${CAT_SORT} ${FLOOR_CAT}`;

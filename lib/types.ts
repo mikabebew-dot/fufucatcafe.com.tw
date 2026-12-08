@@ -85,5 +85,8 @@ export type FloorCat = {
   name: string;
   traits?: string[] | null;
   traitsZh?: string[] | null;
+  summary?: string | null;
+  gender?: "male" | "female" | "unknown";
+  birthday?: string | null;
   cover?: Img;
 };

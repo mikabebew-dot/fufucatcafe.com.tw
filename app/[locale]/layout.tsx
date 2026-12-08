@@ -1,4 +1,4 @@
-import { Cinzel, Jost, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
+import { Baloo_2, Cinzel, Jost, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -30,6 +30,8 @@ export const dynamic = "force-dynamic";
 const sans = Noto_Sans_TC({ weight: ["400", "500", "700"], variable: "--font-noto-sans", display: "swap", preload: false });
 const serif = Noto_Serif_TC({ weight: ["600"], variable: "--font-noto-serif", display: "swap", preload: false });
 const cinzel = Cinzel({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-cinzel", display: "swap" });
+// 樓層地圖的樓層數字（圓潤字體）
+const baloo = Baloo_2({ weight: ["800"], subsets: ["latin"], variable: "--font-baloo", display: "swap", preload: false });
 const jost = Jost({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 export function generateStaticParams() {
@@ -60,7 +62,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const siteName = s?.siteName || "FUFU × NUKUNUKU";
 
   return (
-    <html lang={HREFLANG[locale]} className={`${sans.variable} ${serif.variable} ${cinzel.variable} ${jost.variable}`}>
+    <html lang={HREFLANG[locale]} className={`${sans.variable} ${serif.variable} ${cinzel.variable} ${jost.variable} ${baloo.variable}`}>
       <body>
         <NextIntlClientProvider>
           <a href="#main" className="skip-link">{t("skip")}</a>
