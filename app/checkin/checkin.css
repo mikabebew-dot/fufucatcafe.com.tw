@@ -587,3 +587,11 @@
 .ck-quick-full { justify-self: center; }
 .ck-quick-remind .ck-meal-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; }
 .cb-cal { box-shadow: 0 0 0 2px var(--accent); }
+/* 手機：訂單編號＋已取貨一行，姓名・本數・末三碼在下一行 */
+@media (max-width: 560px) {
+  .cb-cal-item { grid-template-columns: 1fr auto; grid-template-areas: "code act" "meta meta"; row-gap: 6px; }
+  .cb-cal-item .cb-code { grid-area: code; font-size: 26px; }
+  .cb-cal-item .cb-actions { grid-area: act; }
+  .cb-cal-item .cb-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .cb-cal-item .cb-meta small { font-size: 15px; }
+}

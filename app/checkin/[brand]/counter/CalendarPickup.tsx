@@ -66,11 +66,11 @@ export function CalendarPickup() {
       {err && <p className="cb-status bad" role="alert">{err}</p>}
       <ul className="cb-list">
         {list.map((o) => (
-          <li key={o.id} className="cb-item">
+          <li key={o.id} className="cb-item cb-cal-item">
             <span className="cb-code tabular">{o.code}</span>
             <div className="cb-meta">
               <span><b>{o.name}</b>・<b className="tabular">{o.qty}</b> 本</span>
-              <small className="tabular">手機末三碼 {o.phone3 || "—"}</small>
+              <small className="tabular">手機末三碼 <b>{o.phone3 || "—"}</b></small>
             </div>
             <div className="cb-actions">
               <button type="button" className="btn" onClick={() => pick(o)} disabled={busy === o.id}>已取貨</button>
