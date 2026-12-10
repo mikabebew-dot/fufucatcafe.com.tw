@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WaitBoard } from "./WaitBoard";
+import { CalendarPickup } from "./CalendarPickup";
 
 type Entry = {
   key: string; code: string; at: string; lang: string; short: number; long: number;
@@ -124,6 +125,8 @@ export function CounterBoard({
 
         <WaitBoard brand={brand} now={now} />
 
+        {brand === "nukunuku" && <CalendarPickup />}
+
         <div className="cb-tiles">
           <div className="cb-tile cb-tile-inside">
             <span>目前店內 <b className="tabular">{data ? insideGuests : "—"}</b> 人</span>
@@ -202,7 +205,7 @@ export function CounterBoard({
           })}
         </ul>
         <p className="cb-status">
-          <span className="cb-chip short">短暫</span> 30 分鐘以內　<span className="cb-chip long">悠閒</span> 40 分鐘以上。離場後顯示的是依時間自動算的參考金額，實際結帳以櫃檯登記為準。這裡只記錄確認碼、時間、語言和方案人數，不記錄任何個資。
+          <span className="cb-chip short">短暫</span> 30 分鐘以內　<span className="cb-chip long">悠閒</span> 40 分鐘以上。離場後顯示的是依時間自動算的參考金額，實際結帳以櫃檯登記為準。入場確認只記錄確認碼、時間、語言和方案人數，不記錄任何個資。
         </p>
       </main>
     </div>

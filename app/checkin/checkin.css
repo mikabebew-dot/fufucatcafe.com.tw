@@ -586,3 +586,4 @@
 .ck-quick-hug { margin: 0 auto; padding: 6px 14px; border-radius: 10px; background: #fdeae6; color: #a52a1f; font-weight: 700; box-shadow: inset 0 0 0 1.5px #c8382b; width: fit-content; }
 .ck-quick-full { justify-self: center; }
 .ck-quick-remind .ck-meal-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; }
+.cb-cal { box-shadow: 0 0 0 2px var(--accent); }
