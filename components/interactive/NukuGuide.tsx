@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
+import { SantaHat } from "@/components/site/Christmas";
 
 const KEY = "nuku-guide-hidden";
 
@@ -43,6 +44,7 @@ export function NukuGuide() {
       <button type="button" className="nuku-head" onClick={toggle} aria-expanded={open} aria-label={open ? t("guideClose") : t("guideOpen")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/nuku-head.webp" alt={t("guideName")} width={215} height={240} />
+        <SantaHat className="xmas-hat xmas-hat-nuku" />
       </button>
     </div>
   );

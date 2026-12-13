@@ -777,3 +777,5 @@ p { margin: 0; }
   .xmas-snow { display: none; }
   .xmas-bulbs i { animation: none; }
 }
+.nuku-head { position: relative; }
+.xmas-hat.xmas-hat-nuku { left: 19%; top: -18%; width: 62%; height: auto; transform: rotate(-14deg); }

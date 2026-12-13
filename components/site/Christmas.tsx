@@ -41,11 +41,11 @@ export function ChristmasGarland() {
   );
 }
 
-export function SantaHat() {
+export function SantaHat({ className = "xmas-hat" }: { className?: string }) {
   const on = useSeason();
   if (!on) return null;
   return (
-    <svg className="xmas-hat" viewBox="0 0 40 34" aria-hidden="true">
+    <svg className={className} viewBox="0 0 40 34" aria-hidden="true">
       <path d="M6 26 C 10 10, 22 2, 33 8 C 30 12, 30 18, 32 24 Z" fill="#c0392b" />
       <rect x="3" y="23" width="32" height="8" rx="4" fill="#fffdf9" stroke="#e4e0db" strokeWidth="0.8" />
       <circle cx="34" cy="8" r="4.2" fill="#fffdf9" stroke="#e4e0db" strokeWidth="0.8" />
