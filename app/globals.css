@@ -758,3 +758,22 @@ p { margin: 0; }
 .pg-badge.a { background: var(--pg-peach); color: var(--pg-or); }
 .pg-badge.s { background: var(--pg-gr2); color: var(--pg-gr); }
 .pg-empty { color: var(--pg-mute); padding: 20px 0; }
+
+/* ===== 聖誕節裝飾（components/site/Christmas.tsx，12/1–12/26 自動出現） ===== */
+.lockup { position: relative; }
+.xmas-hat { position: absolute; left: -7px; top: -11px; width: 26px; height: 22px; transform: rotate(-18deg); pointer-events: none; }
+.xmas-garland { position: absolute; left: 0; right: 0; top: 100%; height: 24px; pointer-events: none; overflow: hidden; }
+.xmas-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xmas-garland path { fill: none; stroke: #5b6b5f; stroke-width: 1.4; vector-effect: non-scaling-stroke; opacity: .55; }
+.xmas-bulbs { position: absolute; inset: 0; display: flex; justify-content: space-around; }
+.xmas-bulbs i { display: block; width: 7px; height: 10px; margin-top: 10px; border-radius: 50% 50% 45% 45%; box-shadow: 0 0 6px currentColor; animation: xmas-twinkle 3s ease-in-out infinite; }
+.xmas-bulbs i:nth-child(n+15) { display: none; }
+@media (min-width: 720px) { .xmas-bulbs i:nth-child(n+15) { display: block; } }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.xmas-snow { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.xmas-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(150, 170, 185, .35), 0 1px 3px rgba(120, 140, 160, .35); opacity: .9; animation: xmas-fall linear infinite; }
+@keyframes xmas-fall { to { transform: translate(var(--drift, 0), 105vh); } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .xmas-bulbs i { animation: none; }
+}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { BRANDS } from "@/lib/constants";
 import { LangSwitcher } from "./LangSwitcher";
+import { ChristmasGarland, SantaHat } from "./Christmas";
 
 const NAV = [
   { href: "/fufu", key: "fufu" },
@@ -36,6 +37,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
         <Link href="/" className="lockup" aria-label={siteName}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BRANDS[0].logo} alt="" width={32} height={32} />
+          <SantaHat />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BRANDS[1].logo} alt="" width={32} height={32} />
           <span>{siteName}</span>
@@ -65,6 +67,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
           </button>
         </div>
       </div>
+      <ChristmasGarland />
       <div id="site-drawer" className="drawer" hidden={!open}>
         <div className="wrap">
           <nav aria-label={t("main")}>

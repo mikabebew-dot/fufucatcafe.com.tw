@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Announcement } from "@/components/site/Announcement";
 import { SiteFooter } from "@/components/site/Footer";
 import { SiteHeader } from "@/components/site/Header";
+import { ChristmasSnow } from "@/components/site/Christmas";
 import { routing } from "@/i18n/routing";
 import { load } from "@/lib/data";
 import { HREFLANG } from "@/lib/locale";
@@ -69,6 +70,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {s?.announcement?.enabled && <Announcement text={s.announcement.text} link={s.announcement.link} until={s.announcement.until} />}
           <SiteHeader siteName={siteName} />
           <main id="main">{children}</main>
+          {/* 聖誕節裝飾（12/1–12/26 自動出現） */}
+          <ChristmasSnow />
           <SiteFooter data={{ siteName, shops: data?.shops ?? [], socials: s?.socials ?? [], footerLinks: s?.footerLinks ?? [] }} />
           <MobileActionBar shops={data?.shops ?? []} />
           {/* 努酷貓導覽員（互動） */}
