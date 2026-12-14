@@ -125,10 +125,17 @@ body:has(.vt) { background: #12070f; }
 
 /* 1. 背景星光：小金點輪流亮起 */
 .vt-stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.vt-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold2); box-shadow: 0 0 6px var(--gold); opacity: .15; animation: vt-twinkle 3s ease-in-out infinite; }
-.vt-stars i:nth-child(3n) { background: var(--neon2); box-shadow: 0 0 6px var(--neon); }
-.vt-stars i.big { width: 10px; height: 10px; background: none; box-shadow: none; }
-.vt-stars i.big::before { content: "✦"; position: absolute; inset: -4px; font-size: 14px; line-height: 1; color: var(--gold2); text-shadow: 0 0 8px var(--gold); }
+.vt-stars i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--gold2); box-shadow: 0 0 12px 2px var(--gold); opacity: .15; animation: vt-twinkle 3s ease-in-out infinite; }
+.vt-stars i:nth-child(3n) { background: var(--neon2); box-shadow: 0 0 12px 2px var(--neon); }
+.vt-stars i.big { width: 22px; height: 22px; background: none; box-shadow: none; }
+.vt-stars i.big::before { content: "✦"; position: absolute; inset: 0; font-size: 22px; line-height: 1; color: var(--gold2); text-shadow: 0 0 14px var(--gold); }
+.vt-stars i.huge { width: 32px; height: 32px; background: none; box-shadow: none; animation-duration: 5s !important; }
+.vt-stars i.huge::before { content: "✦"; position: absolute; inset: 0; font-size: 32px; line-height: 1; color: #fff3d6; text-shadow: 0 0 18px var(--gold), 0 0 30px var(--neon); }
+@media (max-width: 600px) {
+  .vt-stars i { width: 5px; height: 5px; }
+  .vt-stars i.big { width: 18px; height: 18px; } .vt-stars i.big::before { font-size: 18px; }
+  .vt-stars i.huge { width: 26px; height: 26px; } .vt-stars i.huge::before { font-size: 26px; }
+}
 @keyframes vt-twinkle { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .95; transform: scale(1.15); } }
 
 /* 2. 流光邊框：TODAY'S PICK／No.1 卡片與排行榜第一名 */

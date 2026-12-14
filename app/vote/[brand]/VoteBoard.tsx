@@ -74,6 +74,8 @@ const STARS = Array.from({ length: 46 }, (_, i) => ({
   d: Math.round(rnd(i + 201) * 60) / 10,
   t: 2.5 + Math.round(rnd(i + 301) * 30) / 10,
   big: rnd(i + 401) > 0.82,
+  // 每 12 顆裡有 1 顆特大星星，閃得慢一點
+  huge: i % 12 === 5,
 }));
 const CONFETTI_COLORS = ["#ff2e93", "#ffe3a6", "#f2c46d", "#ff8cc4", "#ffffff"];
 const CONFETTI = Array.from({ length: 60 }, (_, i) => ({
@@ -287,7 +289,7 @@ export function VoteBoard({
     <div className="vt" data-brand={brand}>
       <div className="vt-stars" aria-hidden="true">
         {STARS.map((st, i) => (
-          <i key={i} className={st.big ? "big" : undefined} style={{ left: `${st.x}%`, top: `${st.y}%`, animationDelay: `${st.d}s`, animationDuration: `${st.t}s` }} />
+          <i key={i} className={st.huge ? "huge" : st.big ? "big" : undefined} style={{ left: `${st.x}%`, top: `${st.y}%`, animationDelay: `${st.d}s`, animationDuration: `${st.t}s` }} />
         ))}
       </div>
       {burst > 0 && (
