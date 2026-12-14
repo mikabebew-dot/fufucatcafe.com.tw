@@ -192,3 +192,13 @@ body:has(.vt) { background: #12070f; }
   .vt-confetti { display: none; }
   .vt-photo::after { display: none; }
 }
+
+/* 手機：排行榜的長條放到名字下面，不會被擠成一個點 */
+@media (max-width: 600px) {
+  .vt-rank li { grid-template-columns: 30px 40px minmax(0, 1fr) 3em; grid-template-areas: "no img nm num" "no img bar num"; row-gap: 4px; }
+  .vt-rank li .vt-no { grid-area: no; }
+  .vt-rank li > img, .vt-rank li > .vt-ph { grid-area: img; width: 40px; height: 40px; }
+  .vt-rank li .vt-nm { grid-area: nm; }
+  .vt-rank li .vt-bar { grid-area: bar; height: 8px; }
+  .vt-rank li > b { grid-area: num; }
+}
