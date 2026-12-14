@@ -14,6 +14,11 @@ const PENDING = "vote:pending";
 
 /** 介面文字（貓咪名字與介紹來自官網後台） */
 const T = {
+  hook1: { zh: "今天，", en: "Today,", ja: "今日は、", ko: "오늘은," },
+  hook2: { zh: "你要投給誰？", en: "who gets your vote?", ja: "誰に投票する？", ko: "누구에게 투표할까요?" },
+  pickNow: { zh: "目前 No.1", en: "Now No.1", ja: "現在 No.1", ko: "현재 No.1" },
+  pickToday: { zh: "TODAY'S PICK", en: "TODAY'S PICK", ja: "TODAY'S PICK", ko: "TODAY'S PICK" },
+  voteFor: { zh: "投給{name}", en: "Vote for {name}", ja: "{name}に投票", ko: "{name}에게 투표" },
   lead: { zh: "誰是你心中的 FUFU 人氣王？每一票都會替店貓加油。", en: "Who is your favourite FUFU cat? Every vote cheers them on.", ja: "あなたの推し猫は誰？一票一票が店猫の応援になります。", ko: "당신의 최애 FUFU 고양이는? 한 표 한 표가 응원이 돼요." },
   ways: { zh: "三種拿票方式", en: "Three ways to get votes", ja: "投票権のもらい方", ko: "투표권 받는 방법" },
   w1: { zh: "用 LINE 登入，每天 1 票", en: "Log in with LINE: 1 vote a day", ja: "LINEでログイン：1日1票", ko: "LINE 로그인: 하루 1표" },
@@ -70,6 +75,8 @@ export function VoteBoard({
   brand: string; title: string; phase: "before" | "open" | "after"; start: string | null; end: string | null; logo: string; cats: Cat[];
 }) {
   const [lang, setLang] = useState<Lang>("zh");
+  // 配色試看：?theme=a（FUFU 墨綠夜光）／?theme=b（紫粉金）
+  const [theme, setTheme] = useState<"a" | "b">("a");
   const [me, setMe] = useState<Me | null>(null);
   const [tally, setTally] = useState<Tally | null>(null);
   const [ballot, setBallot] = useState<Ballot | null>(null);
@@ -143,6 +150,7 @@ export function VoteBoard({
   // 第一次載入：語言、網址上的票券（入場 QR ?t=、文創 QR ?code=），登入前先存起來，登入回來再用
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    if (q.get("theme") === "b") setTheme("b");
     const l = q.get("lang");
     if (l && (LANGS as string[]).includes(l)) setLang(l as Lang);
     else if (/^(ja)/.test(navigator.language)) setLang("ja");
@@ -239,6 +247,8 @@ export function VoteBoard({
     [cats, tally],
   );
   const max = Math.max(1, ranked[0]?.v ?? 0);
+  // 主視覺的貓：有票時是目前第一名，還沒有票時每天換一隻
+  const hero = tally && tally.total > 0 ? ranked[0] : cats[new Date().getDate() % Math.max(1, cats.length)];
   const rankOf = (slug: string) => {
     const i = ranked.findIndex((c) => c.slug === slug);
     return tally && tally.total > 0 && i >= 0 && i < 3 && ranked[i].v > 0 ? i + 1 : 0;
@@ -247,7 +257,7 @@ export function VoteBoard({
     `/api/academy/login?next=${encodeURIComponent(typeof window === "undefined" ? `/vote/${brand}` : `${window.location.pathname}${window.location.search}`)}`;
 
   return (
-    <div className="vt" data-brand={brand}>
+    <div className="vt" data-brand={brand} data-look={theme}>
       <header className="vt-hero">
         <div className="vt-wrap">
           <div className="vt-top">
@@ -260,12 +270,26 @@ export function VoteBoard({
               ))}
             </div>
           </div>
-          <h1>{title}</h1>
-          <p className="vt-lead">{tr("lead", lang)}</p>
-          {start && end && <p className="vt-period">{tr("period", lang, { s: fmtDate(start), e: fmtDate(end) })}</p>}
-          <div className="vt-stats">
-            <div><b className="tabular">{tally ? tally.total : "—"}</b><span>{tr("total", lang)}</span></div>
-            <div><b className="tabular">{cats.length}</b><span>{tr("cats", lang)}</span></div>
+          <div className="vt-hero-grid">
+            <div>
+              <p className="vt-badge">✦ {title}・REAL CATS OF FUFU ✦</p>
+              <h1>{tr("hook1", lang)}<br /><em>{tr("hook2", lang)}</em></h1>
+              <p className="vt-lead">{tr("lead", lang)}</p>
+              {start && end && <p className="vt-period">{tr("period", lang, { s: fmtDate(start), e: fmtDate(end) })}</p>}
+              <div className="vt-stats">
+                <div><b className="tabular">{tally ? tally.total : "—"}</b><span>{tr("total", lang)}</span></div>
+                <div><b className="tabular">{cats.length}</b><span>{tr("cats", lang)}</span></div>
+              </div>
+            </div>
+            {hero && (
+              <a className="vt-pickcard" href={`#cat-${hero.slug}`}>
+                <span className="vt-pick-tag">{tally && tally.total > 0 ? `👑 ${tr("pickNow", lang)}` : `✦ ${tr("pickToday", lang)}`}</span>
+                {hero.photo && <img src={hero.photo} alt={hero.name[lang]} width={360} height={360} />}
+                <span className="vt-pick-name">{hero.name[lang]}</span>
+                {hero.summary && <span className="vt-pick-sum">{hero.summary[lang]}</span>}
+                <span className="vt-pick-btn">♥ {tr("voteFor", lang, { name: hero.name[lang] })}</span>
+              </a>
+            )}
           </div>
           <ul className="vt-ways" aria-label={tr("ways", lang)}>
             <li><span>1</span>{tr("w1", lang)}</li>
@@ -327,10 +351,10 @@ export function VoteBoard({
             const n = picks[c.slug] ?? 0;
             const r = rankOf(c.slug);
             return (
-              <li key={c.slug} className={`vt-cat${n ? " picked" : ""}`}>
+              <li key={c.slug} id={`cat-${c.slug}`} className={`vt-cat${n ? " picked" : ""}`}>
                 <div className="vt-photo">
                   {c.photo ? <img src={c.photo} alt={c.name[lang]} loading="lazy" width={360} height={360} /> : <span aria-hidden="true">🐾</span>}
-                  {r > 0 && <span className={`vt-medal m${r}`}>No.{r}</span>}
+                  {r > 0 && <span className={`vt-medal m${r}`}>{r === 1 ? "👑 " : ""}No.{r}</span>}
                   {n > 0 && <span className="vt-mine tabular">+{n}</span>}
                 </div>
                 <div className="vt-body">
@@ -361,10 +385,10 @@ export function VoteBoard({
           {tally && tally.total > 0 && <p className="vt-leader">{tr("lead1", lang, { name: ranked[0].name[lang] })}</p>}
           <ol>
             {ranked.map((c, i) => (
-              <li key={c.slug}>
-                <span className="vt-no tabular">{i + 1}</span>
+              <li key={c.slug} className={i === 0 && c.v > 0 ? "top" : undefined}>
+                <span className="vt-no tabular">{i === 0 && c.v > 0 ? "👑" : i + 1}</span>
                 {c.photo ? <img src={c.photo} alt="" width={44} height={44} loading="lazy" /> : <span className="vt-ph" />}
-                <span className="vt-nm">{c.name[lang]}</span>
+                <span className="vt-nm">{i === 0 && c.v > 0 && <small>No.1 </small>}{c.name[lang]}</span>
                 <span className="vt-bar"><i style={{ width: `${(c.v / max) * 100}%` }} /></span>
                 <b className="tabular">{c.v}</b>
               </li>

@@ -10,7 +10,7 @@ const sans = Noto_Sans_TC({ weight: ["400", "500", "700"], variable: "--font-not
 const jost = Jost({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 export const metadata: Metadata = { title: "店貓人氣王｜FUFU CAT CAFE" };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#eef2ee" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b1714" };
 
 export default function VoteLayout({ children }: { children: ReactNode }) {
   return (
