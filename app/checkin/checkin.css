@@ -2,7 +2,7 @@
  * 入場確認系統（/checkin）樣式：沿用官網的品牌色票（data-brand），手機與櫃檯平板優先。
  */
 /* 入場確認系統裡的 FUFU：字體、字級、框線與 NUKUNUKU 相同（黑體粗標題）；淡灰綠底、奶茶色卡片與標籤、墨綠按鈕 */
-:is(.ck, .cb, .qr-page)[data-brand="fufu"] {
+:is(.ck, .cb, .qr-page, .vt)[data-brand="fufu"] {
   --ground: #eef2ee;
   --surface: #fffdf9;
   --soft: #ead9c4;
@@ -595,3 +595,29 @@
   .cb-cal-item .cb-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .cb-cal-item .cb-meta small { font-size: 15px; }
 }
+
+/* 完成畫面：店貓人氣王投票邀請 */
+.ck-vote { display: grid; justify-items: center; gap: 10px; padding: 16px; border-radius: var(--r-card); background: var(--soft); text-align: center; }
+.ck-vote-sub { margin: 0; font-weight: 700; color: var(--ink); }
+.ck-vote img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; }
+.ck-vote-scan { margin: 0; font-size: 15px; color: var(--accent-text); font-weight: 700; }
+
+/* 櫃檯看板：人氣王投票 */
+.cb-chip.vote { background: var(--ground); color: var(--muted); font-weight: 500; }
+.cb-chip.vote.on { background: var(--soft); color: var(--accent-text); font-weight: 700; }
+.cb-merch { margin: 0 0 16px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--frame); overflow: hidden; }
+.cb-merch-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 18px; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 17px; color: var(--ink); cursor: pointer; text-align: left; }
+.cb-merch-head small { font-weight: 400; font-size: 14px; color: var(--muted); }
+.cb-merch-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 14px; }
+.cb-merch-row input { flex: 1 1 160px; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1.5px var(--line); background: var(--ground); font: inherit; font-size: 18px; color: var(--ink); }
+.cb-merch-row .btn:disabled { opacity: .45; }
+.cb-merch-err { flex-basis: 100%; margin: 0; color: #a33a2a; font-weight: 700; }
+.cb-merch-last { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0 18px 14px; padding: 14px; border-radius: var(--r-sm); background: var(--soft); }
+.cb-merch-last img { width: 160px; height: 160px; border-radius: 10px; background: #fff; padding: 6px; }
+.cb-merch-last p { margin: 0; }
+.cb-merch-code { font-family: var(--font-jost), var(--font-sans); font-size: 40px; letter-spacing: .1em; color: var(--accent-text); line-height: 1.1; }
+.cb-merch-hint { font-size: 14px; color: var(--muted); margin-top: 6px !important; }
+.cb-merch-list { list-style: none; margin: 0; padding: 0 18px 14px; display: grid; gap: 6px; }
+.cb-merch-list li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 8px 12px; border-radius: var(--r-sm); background: var(--ground); font-size: 15px; }
+.cb-merch-list li b { margin-left: auto; color: var(--accent-text); }
+.cb-merch-list li.used b { color: var(--muted); }

@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isBrand } from "@/lib/constants";
 import { getToday, markEntry, parseConfirm, recordConfirm } from "@/lib/checkin/store";
+import { visitTicket, votedVisitKeys } from "@/lib/vote/store";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -29,7 +30,9 @@ export async function POST(req: NextRequest) {
   try {
     const entry = await recordConfirm(input);
     if (!entry) return NextResponse.json({ saved: false }, { status: 503 });
-    return NextResponse.json({ saved: true, code: entry.code, at: entry.at }, { headers: NO_STORE });
+    // 有人氣王投票活動的店：順便發一張投票券（按人數算票）
+    const vote = visitTicket(input.brand, entry._key, input.short + input.long);
+    return NextResponse.json({ saved: true, code: entry.code, at: entry.at, ...(vote ? { vote } : {}) }, { headers: NO_STORE });
   } catch (e) {
     console.error("[checkin] 紀錄失敗", e);
     return NextResponse.json({ saved: false }, { status: 500 });
@@ -42,11 +45,12 @@ export async function GET(req: NextRequest) {
   try {
     const day = await getToday(brand);
     if (day === undefined) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
+    const voted = await votedVisitKeys(brand).catch(() => [] as string[]);
     const entries = [...(day?.entries ?? [])].reverse().map(({ _key, code, at, lang, short, long, entered, enteredAt, leftAt, regular }) => ({
       key: _key, code, at, lang, short, long, entered: !!entered, enteredAt: enteredAt ?? null, leftAt: leftAt ?? null, regular: !!regular,
     }));
     return NextResponse.json(
-      { date: day?.date ?? null, groups: day?.groups ?? 0, guests: day?.guests ?? 0, planShort: day?.planShort ?? 0, planLong: day?.planLong ?? 0, entries },
+      { date: day?.date ?? null, voted, groups: day?.groups ?? 0, guests: day?.guests ?? 0, planShort: day?.planShort ?? 0, planLong: day?.planLong ?? 0, entries },
       { headers: NO_STORE },
     );
   } catch (e) {

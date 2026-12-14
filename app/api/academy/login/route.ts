@@ -14,7 +14,10 @@ function safeNext(next: string | null) {
 export function GET(req: NextRequest) {
   const line = lineConfig();
   const secret = academySecret();
-  if (!line || !secret) return NextResponse.redirect(new URL("/academy?login=unavailable", req.url));
+  if (!line || !secret) {
+    const back = safeNext(req.nextUrl.searchParams.get("next")).split("?")[0];
+    return NextResponse.redirect(new URL(`${back}?login=unavailable`, req.url));
+  }
 
   const { state, nonce } = makeLoginState(secret);
   const next = safeNext(req.nextUrl.searchParams.get("next"));
@@ -27,6 +30,8 @@ export function GET(req: NextRequest) {
   url.searchParams.set("state", state);
   url.searchParams.set("nonce", nonce);
   url.searchParams.set("scope", "profile openid");
+  // 人氣王投票從這裡登入：同時邀請加入 LINE Developers 裡綁定的官方帳號（FUFU @qvy2066j）好友
+  if (next.startsWith("/vote/")) url.searchParams.set("bot_prompt", "aggressive");
 
   const res = NextResponse.redirect(url);
   // cookie 只用來記住登入後要回到哪一頁；換了瀏覽器拿不到也沒關係，會回到 /academy

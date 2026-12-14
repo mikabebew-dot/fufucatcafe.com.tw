@@ -17,7 +17,7 @@ export default function middleware(req: NextRequest) {
   return intl(req);
 }
 
-// 後台、API、養貓前必修課（/academy，靜態遊戲）、入場確認（/checkin，有自己的語言切換）、靜態檔與 sitemap.xml / llms.txt 等含副檔名的網址不經過語言處理
+// 後台、API、養貓前必修課（/academy，靜態遊戲）、入場確認（/checkin，有自己的語言切換）、人氣王投票（/vote）、靜態檔與 sitemap.xml / llms.txt 等含副檔名的網址不經過語言處理
 export const config = {
-  matcher: ["/((?!api|studio|academy|checkin|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/((?!api|studio|academy|checkin|vote|_next|_vercel|.*\\..*).*)"],
 };

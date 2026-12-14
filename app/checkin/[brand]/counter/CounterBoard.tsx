@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WaitBoard } from "./WaitBoard";
 import { CalendarPickup } from "./CalendarPickup";
+import { MerchVote } from "./MerchVote";
 
 type Entry = {
   key: string; code: string; at: string; lang: string; short: number; long: number;
   entered: boolean; enteredAt: string | null; leftAt: string | null; regular?: boolean;
 };
-type Today = { date: string | null; groups: number; guests: number; planShort: number; planLong: number; entries: Entry[] };
+type Today = { date: string | null; voted?: string[]; groups: number; guests: number; planShort: number; planLong: number; entries: Entry[] };
 
 const LANG_NAME: Record<string, string> = { zh: "中文", en: "English", ja: "日本語", ko: "한국어", th: "泰文", vi: "越南文", id: "印尼文" };
 /** 入場到離場的分鐘數（只用來算參考金額，不顯示） */
@@ -23,8 +24,8 @@ const fmt = (iso: string) =>
  * 只顯示確認碼、時間、語言、方案人數，沒有任何個資。
  */
 export function CounterBoard({
-  brand, brandName, other, per10, longMin,
-}: { brand: string; brandName: string; other: { id: string; name: string }; per10: number; longMin: number }) {
+  brand, brandName, other, per10, longMin, vote = false,
+}: { brand: string; brandName: string; other: { id: string; name: string }; per10: number; longMin: number; vote?: boolean }) {
   const [data, setData] = useState<Today | null>(null);
   const [error, setError] = useState(false);
   const [updated, setUpdated] = useState<Date | null>(null);
@@ -97,6 +98,7 @@ export function CounterBoard({
     return all.filter((e) => (term ? e.code.includes(term) : filter === "all" || stateOf(e) === filter));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, q, filter]);
+  const voted = new Set(data?.voted ?? []);
   const waiting = all.filter((e) => stateOf(e) === "waiting").length;
   const inside = all.filter((e) => stateOf(e) === "inside");
   const insideGuests = inside.reduce((n, e) => n + e.short + e.long, 0);
@@ -126,6 +128,8 @@ export function CounterBoard({
         <WaitBoard brand={brand} now={now} />
 
         {brand === "nukunuku" && <CalendarPickup />}
+
+        {vote && <MerchVote brand={brand} />}
 
         <div className="cb-tiles">
           <div className="cb-tile cb-tile-inside">
@@ -170,6 +174,9 @@ export function CounterBoard({
                 <div className="cb-meta">
                   <span className="cb-plans">
                     {e.regular && <span className="cb-chip regular">常客</span>}
+                    {vote && e.code !== "補登" && (
+                      <span className={`cb-chip vote${voted.has(e.key) ? " on" : ""}`}>{voted.has(e.key) ? "♥ 已投票" : "未投票"}</span>
+                    )}
                     {e.short > 0 && <span className="cb-chip short">短暫・30 分內 <b className="tabular">{e.short}</b> 人</span>}
                     {e.long > 0 && <span className="cb-chip long">悠閒・40 分以上 <b className="tabular">{e.long}</b> 人</span>}
                   </span>

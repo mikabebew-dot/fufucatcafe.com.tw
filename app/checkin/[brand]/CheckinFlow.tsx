@@ -9,8 +9,9 @@ import {
 import type { BrandId } from "@/lib/constants";
 import { PictureGuide } from "./PictureGuide";
 import { WaitPanel, type Status, type Ticket } from "./WaitPanel";
+import { VoteInvite } from "./VoteInvite";
 
-type Result = { code: string; at: string; short: number; long: number; online: boolean };
+type Result = { code: string; at: string; short: number; long: number; online: boolean; vote?: string };
 
 const STORE_KEY = (brand: string) => `checkin:${brand}:result`;
 const fmtTime = (iso: string) =>
@@ -130,9 +131,9 @@ export function CheckinFlow({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ brand: data.brand, lang, short, long, regular: quick }),
       });
-      const j = (await res.json()) as { saved?: boolean; code?: string; at?: string };
+      const j = (await res.json()) as { saved?: boolean; code?: string; at?: string; vote?: string };
       if (!res.ok || !j.saved || !j.code) throw new Error("not saved");
-      r = { code: j.code, at: j.at ?? new Date().toISOString(), short, long, online: true };
+      r = { code: j.code, at: j.at ?? new Date().toISOString(), short, long, online: true, ...(j.vote ? { vote: j.vote } : {}) };
     } catch {
       // 網路不通時仍讓客人完成，畫面標示「未連線」，請店員人工核對
       r = { code: String(1000 + Math.floor(Math.random() * 9000)), at: new Date().toISOString(), short, long, online: false };
@@ -452,6 +453,11 @@ export function CheckinFlow({
                 <dd className="tabular">{fmtTime(result.at)}{!result.online && " ・ offline"}</dd>
               </dl>
             </div>
+
+            {/* 店貓人氣王投票：手機是按鈕，櫃檯平板是 QR code */}
+            {result.vote && (
+              <VoteInvite brand={data.brand} token={result.vote} people={result.short + result.long} lang={lang} kiosk={kiosk} />
+            )}
 
             {/* 手機版只留一行連結，入座後再看；櫃檯平板完全不顯示，避免客人停在帶位區 */}
             {!kiosk && data.cats.length > 0 && (

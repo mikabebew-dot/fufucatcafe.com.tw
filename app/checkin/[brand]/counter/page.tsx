@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BRANDS, brandOf, isBrand } from "@/lib/constants";
 import { loadCheckin } from "@/lib/checkin/data";
 import { CounterBoard } from "./CounterBoard";
+import { campaignOf } from "@/lib/vote/store";
 
 export const revalidate = 60;
 
@@ -27,6 +28,7 @@ export default async function CounterPage({ params }: { params: Promise<{ brand:
       other={{ id: other.id, name: other.name }}
       per10={data.per10}
       longMin={data.longMin}
+      vote={!!campaignOf(brand)}
     />
   );
 }

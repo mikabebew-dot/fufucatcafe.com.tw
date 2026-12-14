@@ -17,16 +17,20 @@ type LoginState = { next?: string };
 export async function GET(req: NextRequest) {
   const line = lineConfig();
   const secret = academySecret();
+  const saved: LoginState = (secret && unseal<LoginState>(req.cookies.get(STATE_COOKIE)?.value, secret)) || {};
   const fail = (reason: string, detail?: string) => {
     if (detail) console.error(`[academy] LINE 登入失敗：${detail}`);
-    const res = NextResponse.redirect(new URL(`/academy?login=${reason}`, req.url));
+    // 從投票頁來的，失敗時回到投票頁（票券參數保留在網址上）
+    const back = saved?.next && saved.next.startsWith("/vote/") ? saved.next : "/academy";
+    const url = new URL(back, req.url);
+    url.searchParams.set("login", reason);
+    const res = NextResponse.redirect(url);
     res.cookies.delete(STATE_COOKIE);
     return res;
   };
   if (!line || !secret) return fail("unavailable");
 
   const params = req.nextUrl.searchParams;
-  const saved = unseal<LoginState>(req.cookies.get(STATE_COOKIE)?.value, secret) ?? {};
   const lineError = params.get("error");
   if (lineError) {
     const desc = params.get("error_description") ?? "";
