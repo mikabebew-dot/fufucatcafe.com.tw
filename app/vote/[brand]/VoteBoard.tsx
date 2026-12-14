@@ -63,6 +63,26 @@ const T = {
 const tr = (k: keyof typeof T, lang: Lang, vars: Record<string, string | number> = {}) =>
   T[k][lang].replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ""));
 
+/** 背景星光與灑金紙片：用固定的偽亂數產生，伺服器和瀏覽器畫出來一樣 */
+const rnd = (seed: number) => {
+  const x = Math.sin(seed * 9301 + 49297) * 233280;
+  return x - Math.floor(x);
+};
+const STARS = Array.from({ length: 46 }, (_, i) => ({
+  x: Math.round(rnd(i + 1) * 1000) / 10,
+  y: Math.round(rnd(i + 101) * 1000) / 10,
+  d: Math.round(rnd(i + 201) * 60) / 10,
+  t: 2.5 + Math.round(rnd(i + 301) * 30) / 10,
+  big: rnd(i + 401) > 0.82,
+}));
+const CONFETTI_COLORS = ["#ff2e93", "#ffe3a6", "#f2c46d", "#ff8cc4", "#ffffff"];
+const CONFETTI = Array.from({ length: 60 }, (_, i) => ({
+  x: Math.round(rnd(i + 501) * 1000) / 10,
+  d: Math.round(rnd(i + 601) * 9) / 10,
+  r: Math.round(rnd(i + 701) * 360),
+  c: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+}));
+
 const catKey = (slug: string) => slug.replace(/[^a-z0-9]/gi, "_").slice(0, 60);
 const fmtDate = (d: string) => {
   const [, m, day] = d.split("-").map(Number);
@@ -75,8 +95,7 @@ export function VoteBoard({
   brand: string; title: string; phase: "before" | "open" | "after"; start: string | null; end: string | null; logo: string; cats: Cat[];
 }) {
   const [lang, setLang] = useState<Lang>("zh");
-  // 配色試看：?theme=a（FUFU 墨綠夜光）／?theme=b（紫粉金）
-  const [theme, setTheme] = useState<"a" | "b">("a");
+  const [burst, setBurst] = useState(0);
   const [me, setMe] = useState<Me | null>(null);
   const [tally, setTally] = useState<Tally | null>(null);
   const [ballot, setBallot] = useState<Ballot | null>(null);
@@ -150,7 +169,6 @@ export function VoteBoard({
   // 第一次載入：語言、網址上的票券（入場 QR ?t=、文創 QR ?code=），登入前先存起來，登入回來再用
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get("theme") === "b") setTheme("b");
     const l = q.get("lang");
     if (l && (LANGS as string[]).includes(l)) setLang(l as Lang);
     else if (/^(ja)/.test(navigator.language)) setLang("ja");
@@ -168,6 +186,13 @@ export function VoteBoard({
     }
     if (q.get("login") && q.get("login") !== "unavailable") setLoginFailed(true);
 
+    // ?demo=1：只在畫面上放示範票數並播一次灑金，給店家看效果用，不會存任何資料
+    if (q.get("demo") === "1") {
+      const counts = Object.fromEntries(cats.map((c, i) => [catKey(c.slug), Math.round(rnd(i + 900) * 120)]));
+      setTally({ total: Object.values(counts).reduce((a, b) => a + b, 0), counts });
+      setTimeout(() => { setBurst(1); setTimeout(() => setBurst(0), 3200); }, 800);
+      return;
+    }
     loadTally();
     loadMe().then((m) => {
       if (!m?.loggedIn) return;
@@ -227,6 +252,8 @@ export function VoteBoard({
         setTally({ total: j.total ?? 0, counts: j.counts ?? {} });
         const names = Object.keys(picks).map((s) => cats.find((c) => c.slug === s)?.name[lang]).filter(Boolean).join("、");
         setDone(names);
+        setBurst((b) => b + 1);
+        setTimeout(() => setBurst(0), 3200);
         if (ballot.kind === "online") setMe((m) => m && { ...m, onlineLeft: 0 });
         setBallot(null);
         setPicks({});
@@ -257,7 +284,19 @@ export function VoteBoard({
     `/api/academy/login?next=${encodeURIComponent(typeof window === "undefined" ? `/vote/${brand}` : `${window.location.pathname}${window.location.search}`)}`;
 
   return (
-    <div className="vt" data-brand={brand} data-look={theme}>
+    <div className="vt" data-brand={brand}>
+      <div className="vt-stars" aria-hidden="true">
+        {STARS.map((st, i) => (
+          <i key={i} className={st.big ? "big" : undefined} style={{ left: `${st.x}%`, top: `${st.y}%`, animationDelay: `${st.d}s`, animationDuration: `${st.t}s` }} />
+        ))}
+      </div>
+      {burst > 0 && (
+        <div className="vt-confetti" key={burst} aria-hidden="true">
+          {CONFETTI.map((c, i) => (
+            <i key={i} style={{ left: `${c.x}%`, animationDelay: `${c.d}s`, background: c.c, transform: `rotate(${c.r}deg)` }} />
+          ))}
+        </div>
+      )}
       <header className="vt-hero">
         <div className="vt-wrap">
           <div className="vt-top">
@@ -385,10 +424,10 @@ export function VoteBoard({
           {tally && tally.total > 0 && <p className="vt-leader">{tr("lead1", lang, { name: ranked[0].name[lang] })}</p>}
           <ol>
             {ranked.map((c, i) => (
-              <li key={c.slug} className={i === 0 && c.v > 0 ? "top" : undefined}>
+              <li key={c.slug} className={c.v > 0 && i < 3 ? (i === 0 ? "top r1" : `r${i + 1}`) : undefined}>
                 <span className="vt-no tabular">{i === 0 && c.v > 0 ? "👑" : i + 1}</span>
                 {c.photo ? <img src={c.photo} alt="" width={44} height={44} loading="lazy" /> : <span className="vt-ph" />}
-                <span className="vt-nm">{i === 0 && c.v > 0 && <small>No.1 </small>}{c.name[lang]}</span>
+                <span className="vt-nm">{i === 0 && c.v > 0 && <small>No.1 </small>}{c.name[lang]}{i < 3 && c.v > 0 && <span className="vt-spark" aria-hidden="true">✦</span>}</span>
                 <span className="vt-bar"><i style={{ width: `${(c.v / max) * 100}%` }} /></span>
                 <b className="tabular">{c.v}</b>
               </li>

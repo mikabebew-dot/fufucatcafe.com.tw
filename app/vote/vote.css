@@ -1,23 +1,18 @@
 /*
  * 店貓人氣王投票（/vote）：夜光風格（深色底、霓虹光暈、金色細框）。
- * data-look="a"：FUFU 墨綠＋薄荷霓虹＋金；data-look="b"：紫黑＋桃紅霓虹＋金。
+ * 配色：紫黑＋桃紅霓虹＋金；再加上星光、流光邊框、金字反光、呼吸燈、亮片、灑金特效。
  */
 .vt {
-  --bg: #0b1714; --bg2: #12241f; --card: #13261f; --line: #2b4a40;
-  --neon: #4fe0b0; --neon2: #9ff3d6; --gold: #e9c47a; --gold2: #f7dfa8;
-  --text: #eef7f3; --dim: #a7c2b8; --on-neon: #062019;
-  --glow: rgba(79, 224, 176, .35);
+  --bg: #12070f; --bg2: #1d0b19; --card: #1e0c1a; --line: #4a2140;
+  --neon: #ff2e93; --neon2: #ff8cc4; --gold: #f2c46d; --gold2: #ffe3a6;
+  --text: #fbf1f6; --dim: #c9a9bb; --on-neon: #fff;
+  --glow: rgba(255, 46, 147, .4);
+  position: relative; isolation: isolate;
   min-height: 100dvh; color: var(--text); padding-bottom: 96px;
   background:
     radial-gradient(60% 40% at 85% 0%, color-mix(in srgb, var(--neon) 16%, transparent), transparent 70%),
     radial-gradient(50% 35% at 0% 30%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%),
     var(--bg);
-}
-.vt[data-look="b"] {
-  --bg: #12070f; --bg2: #1d0b19; --card: #1e0c1a; --line: #4a2140;
-  --neon: #ff2e93; --neon2: #ff8cc4; --gold: #f2c46d; --gold2: #ffe3a6;
-  --text: #fbf1f6; --dim: #c9a9bb; --on-neon: #fff;
-  --glow: rgba(255, 46, 147, .4);
 }
 .vt-wrap { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 var(--gutter-r) 0 var(--gutter); box-sizing: border-box; }
 .vt img { display: block; }
@@ -83,6 +78,8 @@
 .vt-photo { position: relative; aspect-ratio: 1; background: var(--bg2); display: grid; place-items: center; font-size: 32px; }
 .vt-photo img { width: 100%; height: 100%; object-fit: cover; }
 .vt-medal { position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--gold2); box-shadow: inset 0 0 0 1px var(--gold); }
+.vt-medal.m2 { background: linear-gradient(135deg, #f4f4f6, #b9bcc4 55%, #f4f4f6); color: #2b2b30; }
+.vt-medal.m3 { background: linear-gradient(135deg, #f3c9a0, #b97b4a 55%, #f3c9a0); color: #2e1a0a; }
 .vt-medal.m1 { background: linear-gradient(90deg, var(--gold2), var(--gold)); color: #2a1d05; box-shadow: 0 0 14px rgba(233, 196, 122, .6); }
 .vt-mine { position: absolute; right: 8px; bottom: 8px; min-width: 40px; padding: 4px 10px; border-radius: 999px; background: var(--neon); color: var(--on-neon); font-weight: 700; text-align: center; box-shadow: 0 0 12px var(--glow); }
 .vt-body { padding: 10px 12px 8px; display: grid; gap: 2px; flex: 1; align-content: start; }
@@ -122,4 +119,69 @@
 .vt-foot span { margin-right: auto; font-weight: 700; font-size: 17px; color: var(--gold2); }
 
 @media (prefers-reduced-motion: reduce) { .vt-cat, .vt-bar i { transition: none; } }
-body:has(.vt[data-look="a"]) { background: #0b1714; } body:has(.vt[data-look="b"]) { background: #12070f; }
+body:has(.vt) { background: #12070f; }
+
+/* ───────── 閃亮亮 ───────── */
+
+/* 1. 背景星光：小金點輪流亮起 */
+.vt-stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.vt-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold2); box-shadow: 0 0 6px var(--gold); opacity: .15; animation: vt-twinkle 3s ease-in-out infinite; }
+.vt-stars i:nth-child(3n) { background: var(--neon2); box-shadow: 0 0 6px var(--neon); }
+.vt-stars i.big { width: 10px; height: 10px; background: none; box-shadow: none; }
+.vt-stars i.big::before { content: "✦"; position: absolute; inset: -4px; font-size: 14px; line-height: 1; color: var(--gold2); text-shadow: 0 0 8px var(--gold); }
+@keyframes vt-twinkle { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .95; transform: scale(1.15); } }
+
+/* 2. 流光邊框：TODAY'S PICK／No.1 卡片與排行榜第一名 */
+@property --vt-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.vt-pickcard::before, .vt-rank li.top::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--vt-ang), transparent 0 62%, var(--gold) 72%, #fff 78%, var(--neon2) 84%, transparent 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: vt-spin 4s linear infinite;
+}
+.vt-rank li.top { position: relative; }
+@keyframes vt-spin { to { --vt-ang: 360deg; } }
+
+/* 3. 標題金字反光 */
+.vt-hero h1 em {
+  background: linear-gradient(100deg, var(--gold) 0%, var(--gold2) 35%, #fff 45%, var(--gold2) 55%, var(--gold) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+  animation: vt-shine 4.5s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(242, 196, 109, .35));
+}
+@keyframes vt-shine { 0%, 30% { background-position: 100% 0; } 70%, 100% { background-position: 0 0; } }
+
+/* 4. 按鈕霓虹呼吸燈 */
+.vt .btn:not(:disabled), .vt-pick-btn, .vt-langs button.on { animation: vt-breathe 2.6s ease-in-out infinite; }
+.vt .btn-ghost { animation: none !important; }
+@keyframes vt-breathe { 0%, 100% { box-shadow: 0 0 10px var(--glow); } 50% { box-shadow: 0 0 26px var(--neon), 0 0 46px var(--glow); } }
+
+/* 5. 排行榜前三名：亮片與金屬獎牌 */
+.vt-rank li.r1 .vt-no, .vt-rank li.r2 .vt-no, .vt-rank li.r3 .vt-no { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; }
+.vt-rank li.r1 .vt-no { background: linear-gradient(135deg, var(--gold2), var(--gold) 55%, #fff3cf); color: #3a2800; box-shadow: 0 0 12px rgba(242, 196, 109, .7); }
+.vt-rank li.r2 .vt-no { background: linear-gradient(135deg, #f4f4f6, #b9bcc4 55%, #f4f4f6); color: #2b2b30; }
+.vt-rank li.r3 .vt-no { background: linear-gradient(135deg, #f3c9a0, #b97b4a 55%, #f3c9a0); color: #2e1a0a; }
+.vt-spark { display: inline-block; margin-left: 6px; color: var(--gold2); text-shadow: 0 0 8px var(--gold); animation: vt-sparkle 1.6s ease-in-out infinite; }
+.vt-rank li.r2 .vt-spark { color: #e6e8ee; animation-delay: .4s; }
+.vt-rank li.r3 .vt-spark { color: #f3c9a0; animation-delay: .8s; }
+@keyframes vt-sparkle { 0%, 100% { opacity: .3; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.25) rotate(45deg); } }
+
+/* 6. 投票成功：灑金紙片 */
+.vt-confetti { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+.vt-confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: vt-fall 2.4s cubic-bezier(.25, .6, .45, 1) forwards; }
+.vt-confetti i:nth-child(odd) { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes vt-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(105vh) rotate(540deg); } }
+
+/* 7. 貓咪卡片光澤：滑過或按住時劃過一道光 */
+.vt-photo { overflow: hidden; }
+.vt-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+.vt-cat:hover .vt-photo::after, .vt-cat:active .vt-photo::after, .vt-cat.picked .vt-photo::after { transform: translateX(120%); transition: transform .8s ease; }
+.vt-cat:hover { box-shadow: 0 0 0 1.5px var(--gold), 0 0 22px rgba(242, 196, 109, .3); }
+
+/* 減少動態效果：關掉所有動畫，只留靜態的金色和霓虹 */
+@media (prefers-reduced-motion: reduce) {
+  .vt-stars i, .vt-pickcard::before, .vt-rank li.top::before, .vt-hero h1 em, .vt .btn, .vt-pick-btn, .vt-langs button.on, .vt-spark { animation: none !important; }
+  .vt-stars i { opacity: .5; }
+  .vt-confetti { display: none; }
+  .vt-photo::after { display: none; }
+}
