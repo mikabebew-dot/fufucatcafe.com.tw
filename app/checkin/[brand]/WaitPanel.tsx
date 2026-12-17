@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { STORE_ADDR, T, tr, type Lang } from "@/lib/checkin/content";
 import type { BrandId } from "@/lib/constants";
+import { shouldPoll } from "@/lib/checkin/hours";
 
 export type Status = { full: boolean; waiting: number; other?: { full: boolean; waiting: number } };
 export type Ticket = { key: string; no: number };
@@ -86,7 +87,7 @@ export function WaitPanel({
   useEffect(() => {
     if (!ticket || kiosk) return;
     poll();
-    const t = setInterval(() => document.visibilityState === "visible" && poll(), 15_000);
+    const t = setInterval(() => shouldPoll() && poll(), 15_000);
     return () => clearInterval(t);
   }, [ticket, kiosk, poll]);
 

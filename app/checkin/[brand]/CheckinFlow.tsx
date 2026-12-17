@@ -9,6 +9,7 @@ import {
 import type { BrandId } from "@/lib/constants";
 import { PictureGuide } from "./PictureGuide";
 import { WaitPanel, type Status, type Ticket } from "./WaitPanel";
+import { shouldPoll } from "@/lib/checkin/hours";
 
 type Result = { code: string; at: string; short: number; long: number; online: boolean };
 
@@ -103,7 +104,7 @@ export function CheckinFlow({
       }
     };
     check();
-    const t = setInterval(() => document.visibilityState === "visible" && check(), 30_000);
+    const t = setInterval(() => shouldPoll() && check(), 30_000);
     return () => clearInterval(t);
   }, [step, data.brand]);
 

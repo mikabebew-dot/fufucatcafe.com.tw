@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { shouldPoll } from "@/lib/checkin/hours";
 
 type Wait = {
   _key: string; no: number; phone?: string; size: number; lang: string; at: string;
@@ -36,7 +37,7 @@ export function WaitBoard({ brand, now }: { brand: string; now: number }) {
 
   useEffect(() => {
     load();
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 5000);
+    const t = setInterval(() => shouldPoll() && load(), 5000);
     return () => clearInterval(t);
   }, [load]);
 

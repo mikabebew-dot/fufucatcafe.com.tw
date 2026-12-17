@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WaitBoard } from "./WaitBoard";
 import { CalendarPickup } from "./CalendarPickup";
+import { shouldPoll } from "@/lib/checkin/hours";
 
 type Entry = {
   key: string; code: string; at: string; lang: string; short: number; long: number;
@@ -62,7 +63,7 @@ export function CounterBoard({
   useEffect(() => {
     load();
     const t = setInterval(() => {
-      if (document.visibilityState === "visible") load();
+      if (shouldPoll()) load();
     }, 4000);
     return () => clearInterval(t);
   }, [load]);

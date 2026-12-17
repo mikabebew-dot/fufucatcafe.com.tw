@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { shouldPoll } from "@/lib/checkin/hours";
 
 type Order = { id: number; code: string; name: string; phone3: string; qty: number };
 
@@ -25,7 +26,7 @@ export function CalendarPickup() {
 
   useEffect(() => {
     load();
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 30_000);
+    const t = setInterval(() => shouldPoll() && load(), 30_000);
     return () => clearInterval(t);
   }, [load]);
 
