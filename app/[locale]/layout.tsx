@@ -23,9 +23,10 @@ import { NukuGuide } from "@/components/interactive/NukuGuide";
 import { LAYOUT_QUERY } from "@/sanity/lib/queries";
 import "../globals.css";
 
-// 每次有人打開頁面都向 Sanity CDN 取最新已發布內容，
-// 後台一按「發布」，幾秒內官網就會更新（不再出現舊版本頁面）
-export const dynamic = "force-dynamic";
+// 頁面產生一次後存起來給所有訪客看，不再每位訪客都重新產生（節省 Vercel CPU 用量）。
+// 後台一按「發布」，Sanity webhook 會呼叫 /api/revalidate，官網幾秒內就更新；
+// 萬一 webhook 沒送到，最晚 5 分鐘也會自動更新一次。
+export const revalidate = 300;
 
 // 字型由 Next.js 在建置時下載並自行託管，訪客不需連到 Google
 const sans = Noto_Sans_TC({ weight: ["400", "500", "700"], variable: "--font-noto-sans", display: "swap", preload: false });
