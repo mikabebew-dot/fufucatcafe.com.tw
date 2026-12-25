@@ -7,16 +7,21 @@ import { checkinClient, normPhone, taipeiDate } from "./store";
  * 姓名、電話只給櫃檯看板；入場頁只拿得到時間、姓氏、人數、電話後三碼。
  * 預約日過了以後，姓名與電話自動刪除，只留時間、人數、狀態做統計。
  */
-export type ResvState = "booked" | "arrived" | "noshow" | "cancelled";
+/** pending：LINE AI 客服送來、等店員按同意；declined：店員不同意 */
+export type ResvState = "pending" | "booked" | "arrived" | "noshow" | "cancelled" | "declined";
 export type Resv = {
   _key: string; time: string; size: number; name?: string; phone?: string;
   state: ResvState; createdAt: string; doneAt?: string;
+  /** 來源：counter（看板登記）或 line（LINE AI 客服） */
+  source?: "counter" | "line";
+  /** LINE 預約：客人的 LINE userId（按同意後回覆用）與客人原本的訊息 */
+  lineUserId?: string; message?: string;
 };
 
 export const resvId = (brand: BrandId, date: string) => `checkin.resv.${brand}.${date}`;
 export const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 export const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-const STATES: ResvState[] = ["booked", "arrived", "noshow", "cancelled"];
+const STATES: ResvState[] = ["pending", "booked", "arrived", "noshow", "cancelled", "declined"];
 export const isResvState = (v: unknown): v is ResvState => STATES.includes(v as ResvState);
 
 /** 「2026-12-26」＋「14:30」→ 台北時間的毫秒 */
@@ -27,13 +32,13 @@ async function purgeOld(brand: BrandId) {
   const client = checkinClient();
   if (!client) return;
   const docs = await client.fetch<{ _id: string; keys: string[] }[]>(
-    `*[_id in path($p) && date < $today && count(items[defined(name) || defined(phone)]) > 0]{ _id, "keys": items[defined(name) || defined(phone)]._key }`,
+    `*[_id in path($p) && date < $today && count(items[defined(name) || defined(phone) || defined(lineUserId) || defined(message)]) > 0]{ _id, "keys": items[defined(name) || defined(phone) || defined(lineUserId) || defined(message)]._key }`,
     { p: `checkin.resv.${brand}.*`, today: taipeiDate() },
   );
   for (const d of docs) {
     await client
       .patch(d._id)
-      .unset(d.keys.flatMap((k) => [`items[_key=="${k}"].name`, `items[_key=="${k}"].phone`]))
+      .unset(d.keys.flatMap((k) => ["name", "phone", "lineUserId", "message"].map((f) => `items[_key=="${k}"].${f}`)))
       .commit({ visibility: "async" });
   }
 }
@@ -59,14 +64,15 @@ export function parseResv(body: unknown): ResvInput | undefined {
   return { brand: b.brand as BrandId, date: b.date, time: b.time, size, name, phone };
 }
 
-export async function addResv(input: ResvInput) {
+export async function addResv(input: ResvInput, extra: Partial<Pick<Resv, "state" | "source" | "lineUserId" | "message">> = {}) {
   const client = checkinClient();
   if (!client) return undefined;
   const id = resvId(input.brand, input.date);
   const r: Resv = {
     _key: crypto.randomUUID().replace(/-/g, "").slice(0, 12),
     time: input.time, size: input.size, name: input.name, phone: input.phone,
-    state: "booked", createdAt: new Date().toISOString(),
+    state: "booked", createdAt: new Date().toISOString(), source: "counter",
+    ...extra,
   };
   await client
     .transaction()
@@ -111,4 +117,48 @@ export async function upcomingPublic(brand: BrandId) {
     })
     .map((r) => ({ time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
   return { groups: list.length, guests: list.reduce((n, r) => n + r.size, 0), list };
+}
+
+/** 所有日期（今天以後）等待確認的 LINE 預約 */
+export async function listPending(brand: BrandId) {
+  const client = checkinClient();
+  if (!client) return undefined;
+  const rows = await client.fetch<{ date: string; items: Resv[] }[]>(
+    `*[_id in path($p) && date >= $today && count(items[state == "pending"]) > 0] | order(date asc){ date, "items": items[state == "pending"] }`,
+    { p: `checkin.resv.${brand}.*`, today: taipeiDate() },
+  );
+  return rows.flatMap((r) => r.items.map((i) => ({ ...i, date: r.date }))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+/** 讀一筆預約 */
+export async function getResv(brand: BrandId, date: string, key: string) {
+  const client = checkinClient();
+  if (!client) return undefined;
+  return client.fetch<Resv | null>(`*[_id == $id][0].items[_key == $k][0]`, { id: resvId(brand, date), k: key });
+}
+
+/**
+ * 同意 LINE 預約（可先修改）：改了日期就移到新日期那份，否則在原地改成 booked。
+ * 回傳同意後的預約內容（給 LINE 回覆用）。
+ */
+export async function approveResv(
+  brand: BrandId, date: string, key: string,
+  edit: { date: string; time: string; size: number; name: string; phone: string },
+) {
+  const client = checkinClient();
+  if (!client) return undefined;
+  const cur = await getResv(brand, date, key);
+  if (!cur || cur.state !== "pending") return null;
+  const now = new Date().toISOString();
+  if (edit.date !== date) {
+    const r = await addResv({ brand, ...edit }, { source: "line", lineUserId: cur.lineUserId, message: cur.message });
+    await client.patch(resvId(brand, date)).set({ [`items[_key=="${key}"].state`]: "cancelled", [`items[_key=="${key}"].doneAt`]: now }).commit({ visibility: "sync" });
+    return r ? { ...r, date: edit.date } : undefined;
+  }
+  const base = `items[_key=="${key}"]`;
+  await client
+    .patch(resvId(brand, date))
+    .set({ [`${base}.state`]: "booked", [`${base}.time`]: edit.time, [`${base}.size`]: edit.size, [`${base}.name`]: edit.name, [`${base}.phone`]: edit.phone })
+    .commit({ visibility: "sync" });
+  return { ...cur, ...edit, state: "booked" as const };
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PendingResv } from "./PendingResv";
 
 type Resv = {
   _key: string; time: string; size: number; name?: string; phone?: string;
-  state: "booked" | "arrived" | "noshow" | "cancelled"; createdAt: string;
+  state: "pending" | "booked" | "arrived" | "noshow" | "cancelled" | "declined"; createdAt: string; source?: string;
 };
 
 const taipeiToday = () =>
@@ -13,7 +14,7 @@ const at = (date: string, time: string) => new Date(`${date}T${time}:00+08:00`).
 const showPhone = (p = "") => (/^09\d{8}$/.test(p) ? `${p.slice(0, 4)} ${p.slice(4, 7)} ${p.slice(7)}` : p);
 /** 店規：預約只保留 5 分鐘 */
 const HOLD_MIN = 5;
-const STATE_LABEL: Record<Resv["state"], string> = { booked: "預約中", arrived: "已到店", noshow: "未到", cancelled: "已取消" };
+const STATE_LABEL: Record<Resv["state"], string> = { pending: "待確認", booked: "預約中", arrived: "已到店", noshow: "未到", cancelled: "已取消", declined: "不同意" };
 
 /**
  * 櫃檯看板「預約」區：登記預約（日期、時間、人數、姓名、手機），當天標記已到店／未到／取消。
@@ -95,7 +96,7 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
   };
 
   const active = (list ?? []).filter((r) => r.state === "booked");
-  const done = (list ?? []).filter((r) => r.state !== "booked");
+  const done = (list ?? []).filter((r) => r.state !== "booked" && r.state !== "pending");
 
   return (
     <section className="cb-resv">
@@ -109,6 +110,8 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
           <span>接下來 1 小時內沒有預約</span>
         )}
       </div>
+
+      <PendingResv brand={brand} onChanged={load} />
 
       <div className="cb-wait-head">
         <h2>
@@ -150,7 +153,7 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
                 <span className="cb-code tabular">{r.time}</span>
                 <div className="cb-meta">
                   <span>
-                    {r.name}・{r.size} 人・{r.phone ? <a href={`tel:${r.phone}`} className="tabular">{showPhone(r.phone)}</a> : "—"}
+                    {r.source === "line" && <span className="cb-chip cb-line">LINE</span>}{r.name}・{r.size} 人・{r.phone ? <a href={`tel:${r.phone}`} className="tabular">{showPhone(r.phone)}</a> : "—"}
                   </span>
                   {late && <small className="cb-resv-latetag">已超過保留時間 {HOLD_MIN} 分鐘</small>}
                 </div>

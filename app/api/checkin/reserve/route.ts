@@ -3,12 +3,16 @@
  * GET   ?brand=&date=YYYY-MM-DD   櫃檯看板：當天完整預約（含姓名、電話）
  * GET   ?brand=&upcoming=1        入場頁：接下來 1 小時內的預約（只有時間、姓氏、人數、電話後三碼）
  * POST  { brand, date, time, size, name, phone }   新增預約
- * PATCH { brand, date, key, state }                已到店／未到／取消／改回預約
+ * PATCH { brand, date, key, state }                已到店／未到／取消／改回預約／不同意（declined）
+ * PATCH { action: "approve", brand, date, key, edit } 同意 LINE 預約（可先修改），並請 AI 客服回覆客人
+ * GET   ?brand=&pending=1     看板：待確認的 LINE 預約（所有日期）
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { isBrand } from "@/lib/constants";
 import { taipeiDate } from "@/lib/checkin/store";
-import { addResv, isDate, isResvState, listResv, markResv, parseResv, upcomingPublic } from "@/lib/checkin/reserve";
+import { addResv, approveResv, isDate, isResvState, isTime, listPending, listResv, markResv, parseResv, upcomingPublic } from "@/lib/checkin/reserve";
+import { approvedText, notifyApproved } from "@/lib/checkin/lineNotify";
+import { normPhone } from "@/lib/checkin/store";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -24,6 +28,7 @@ export async function GET(req: NextRequest) {
   if (!isBrand(brand)) return bad();
   try {
     if (q.get("upcoming") === "1") return NextResponse.json(await upcomingPublic(brand), { headers: NO_STORE });
+    if (q.get("pending") === "1") return NextResponse.json({ list: (await listPending(brand)) ?? [] }, { headers: NO_STORE });
     const date = q.get("date") ?? taipeiDate();
     if (!isDate(date)) return bad();
     const list = await listResv(brand, date);
@@ -62,6 +67,23 @@ export async function PATCH(req: NextRequest) {
     b = await req.json();
   } catch {
     return bad();
+  }
+  // 同意 LINE 預約（可先修改內容）
+  if (b.action === "approve") {
+    const e = (b.edit ?? {}) as Record<string, unknown>;
+    const size = typeof e.size === "number" && Number.isInteger(e.size) ? e.size : 0;
+    const name = typeof e.name === "string" ? e.name.trim().slice(0, 30) : "";
+    const phone = normPhone(e.phone);
+    if (typeof b.brand !== "string" || !isBrand(b.brand) || !isDate(b.date) || typeof b.key !== "string" || !isDate(e.date) || !isTime(e.time) || size < 1 || size > 30 || !name || !phone) return bad();
+    try {
+      const r = await approveResv(b.brand, b.date, b.key, { date: e.date, time: e.time, size, name, phone });
+      if (!r) return NextResponse.json({ ok: false }, { status: r === null ? 409 : 503 });
+      const notice = await notifyApproved(b.brand, r.lineUserId, approvedText(b.brand, { date: e.date, time: e.time, size, name }));
+      return NextResponse.json({ ok: true, lineSent: notice.sent, lineReason: notice.reason ?? null });
+    } catch (err) {
+      console.error("[checkin/reserve] 同意失敗", err);
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
   }
   if (typeof b.brand !== "string" || !isBrand(b.brand) || !isDate(b.date) || typeof b.key !== "string" || !isResvState(b.state)) return bad();
   try {
