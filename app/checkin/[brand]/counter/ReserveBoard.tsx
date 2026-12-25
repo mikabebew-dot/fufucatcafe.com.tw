@@ -11,6 +11,8 @@ const taipeiToday = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+08:00`).getTime();
 const showPhone = (p = "") => (/^09\d{8}$/.test(p) ? `${p.slice(0, 4)} ${p.slice(4, 7)} ${p.slice(7)}` : p);
+/** 店規：預約只保留 5 分鐘 */
+const HOLD_MIN = 5;
 const STATE_LABEL: Record<Resv["state"], string> = { booked: "預約中", arrived: "已到店", noshow: "未到", cancelled: "已取消" };
 
 /**
@@ -47,9 +49,9 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
     return () => clearInterval(t);
   }, [load]);
 
-  // 接下來 1 小時內（含已過預約時間、還沒到的）
+  // 接下來 1 小時內（含已過預約時間、還在 5 分鐘保留內的）
   const soon = useMemo(
-    () => todayList.filter((r) => r.state === "booked" && at(today, r.time) <= now + 60 * 60_000 && at(today, r.time) >= now - 30 * 60_000),
+    () => todayList.filter((r) => r.state === "booked" && at(today, r.time) <= now + 60 * 60_000 && at(today, r.time) >= now - HOLD_MIN * 60_000),
     [todayList, today, now],
   );
 
@@ -142,7 +144,7 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
       {active.length > 0 && (
         <ul className="cb-list">
           {active.map((r) => {
-            const late = date === today && now > at(date, r.time) + 15 * 60_000;
+            const late = date === today && now > at(date, r.time) + HOLD_MIN * 60_000;
             return (
               <li key={r._key} className={`cb-item${late ? " cb-resv-late" : ""}`}>
                 <span className="cb-code tabular">{r.time}</span>
@@ -150,7 +152,7 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
                   <span>
                     {r.name}・{r.size} 人・{r.phone ? <a href={`tel:${r.phone}`} className="tabular">{showPhone(r.phone)}</a> : "—"}
                   </span>
-                  {late && <small className="cb-resv-latetag">已超過預約時間 15 分鐘</small>}
+                  {late && <small className="cb-resv-latetag">已超過保留時間 {HOLD_MIN} 分鐘</small>}
                 </div>
                 <div className="cb-actions">
                   {date === today && <button type="button" className="btn" onClick={() => mark(r, "arrived")} disabled={busy === r._key}>已到店</button>}

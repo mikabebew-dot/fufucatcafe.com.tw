@@ -95,7 +95,10 @@ export function surname(name = "") {
   return /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(first) ? `${first}＊` : `${first.toUpperCase()}.`;
 }
 
-/** 入場頁用：接下來 1 小時內（含已過預約時間 30 分鐘內、還沒到的）的預約，只有時間、姓氏、人數、後三碼 */
+/** 店規：預約只保留 5 分鐘 */
+export const HOLD_MIN = 5;
+
+/** 入場頁用：接下來 1 小時內（含已過預約時間、還在 5 分鐘保留內、還沒到的）的預約，只有時間、姓氏、人數、後三碼 */
 export async function upcomingPublic(brand: BrandId) {
   const today = taipeiDate();
   const items = (await listResv(brand, today)) ?? [];
@@ -104,7 +107,7 @@ export async function upcomingPublic(brand: BrandId) {
     .filter((r) => r.state === "booked")
     .filter((r) => {
       const t = resvAt(today, r.time);
-      return t >= now - 30 * 60_000 && t <= now + 60 * 60_000;
+      return t >= now - HOLD_MIN * 60_000 && t <= now + 60 * 60_000;
     })
     .map((r) => ({ time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
   return { groups: list.length, guests: list.reduce((n, r) => n + r.size, 0), list };
