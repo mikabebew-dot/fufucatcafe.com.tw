@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ReserveBoard } from "./ReserveBoard";
 import { WaitBoard } from "./WaitBoard";
 import { CalendarPickup } from "./CalendarPickup";
 
@@ -122,6 +123,8 @@ export function CounterBoard({
             <a className="btn btn-ghost" href={`/checkin/${other.id}/counter`}>切換到 {other.name}</a>
           </div>
         </div>
+
+        <ReserveBoard brand={brand} now={now} />
 
         <WaitBoard brand={brand} now={now} />
 

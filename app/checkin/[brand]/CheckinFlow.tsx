@@ -316,6 +316,14 @@ export function CheckinFlow({
               </div>
               <LangSwitch big />
             </div>
+
+            {/* 目前店內人數＋查看預約：平板橫向放左欄（讓左右等高），手機放在語言卡下面 */}
+            <div className="ck-statusrow">
+              {typeof status?.inside === "number" && (
+                <p className="ck-inside" role="status">{tr(T.insideNow, lang, { n: status.inside })}</p>
+              )}
+              <a className="ck-resv-link" href={`/checkin/${data.brand}/reserve?lang=${lang}${kiosk ? "&kiosk=1" : ""}`}>{tr(T.resvBtn, lang)}</a>
+            </div>
           </section>
         )}
 

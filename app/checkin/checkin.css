@@ -595,3 +595,65 @@
   .cb-cal-item .cb-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .cb-cal-item .cb-meta small { font-size: 15px; }
 }
+
+/* 歡迎頁：目前店內人數 */
+.ck-inside { display: inline-flex; align-items: center; width: fit-content; margin: 12px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--soft, #f1e6da); color: var(--accent-text); font-weight: 700; font-size: 16px; }
+.ck-langcard .ck-inside { display: flex; justify-content: center; width: auto; margin: 16px 0 0; padding: 14px 16px; border-radius: 14px; font-size: 20px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .ck-langcard { display: flex; flex-direction: column; }
+  .ck-langcard .ck-inside { margin-top: auto; font-size: 22px; padding: 18px 16px; }
+  .ck-langcard .ck-langs-big { margin-bottom: 16px; }
+}
+
+/* 預約：入場頁按鈕與預約頁 */
+.ck-resv-link { display: flex; justify-content: center; margin-top: 10px; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--accent-text); font-weight: 700; font-size: 17px; text-decoration: none; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .ck-langcard .ck-resv-link { font-size: 19px; padding: 14px 16px; }
+}
+.ck-resv-list { list-style: none; margin: 0; padding: 6px 18px; display: grid; }
+.ck-resv-list li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline; gap: 6px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 20px; }
+.ck-resv-list li:last-child { border-bottom: 0; }
+.ck-resv-time { font-weight: 700; color: var(--accent-text); font-size: 22px; }
+.ck-resv-name { font-weight: 700; }
+.ck-resv-last3 { color: var(--muted); font-size: 17px; }
+.ck-resv-hint { text-align: center; }
+.ck-resv-page .ck-main { max-width: 720px; margin: 0 auto; }
+
+/* 預約：櫃檯看板 */
+.cb-resv { display: grid; gap: 10px; background: var(--surface); border-radius: var(--r-sm); padding: 14px 16px; box-shadow: var(--frame); }
+.cb-resv-soon { padding: 10px 14px; border-radius: 12px; background: var(--ground); color: var(--muted); display: grid; gap: 2px; }
+.cb-resv-soon.on { background: #fff1c9; color: #6b4500; box-shadow: inset 0 0 0 2px #e0a92e; }
+.cb-resv-soon strong { font-size: 18px; }
+.cb-resv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cb-resv-date { font: inherit; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--ground); color: inherit; }
+.cb-resv-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; padding: 12px; border-radius: 12px; background: var(--ground); }
+.cb-resv-form label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.cb-resv-form input { font: inherit; font-size: 17px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: inherit; }
+.cb-resv-size { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.cb-resv-size button { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-size: 20px; cursor: pointer; }
+.cb-resv-size b { min-width: 2ch; text-align: center; font-size: 20px; }
+.cb-resv-err { grid-column: 1 / -1; margin: 0; color: #b3261e; font-weight: 700; }
+.cb-item.cb-resv-late { box-shadow: 0 0 0 2px #e08a2e; }
+.cb-resv-latetag { color: #b35c00; font-weight: 700; }
+.cb-resv-submit { grid-column: 1 / -1; }
+.cb-resv-form input { width: 100%; box-sizing: border-box; }
+
+/* 目前店內＋查看預約（方案 A：橫向放左欄） */
+.ck-statusrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck-statusrow .ck-inside, .ck-statusrow .ck-resv-link { display: flex; align-items: center; justify-content: center; width: auto; margin: 0; padding: 14px 12px; border-radius: 14px; font-size: 18px; text-align: center; }
+.ck-statusrow .ck-resv-link:only-child { grid-column: 1 / -1; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .ck-welcome2 { grid-template-rows: auto auto 1fr; }
+  .ck-welcome2 > .ck-statusrow { grid-column: 1; grid-row: 3; align-self: start; }
+  .ck-welcome2 > .ck-langcard { grid-row: 1 / span 3; }
+  .ck-statusrow .ck-inside, .ck-statusrow .ck-resv-link { font-size: 20px; padding: 16px 12px; }
+}
+
+/* 預約清單：手機上改兩行（第一行時間＋按鈕，第二行姓名・人數・電話） */
+@media (max-width: 600px) {
+  .cb-resv .cb-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "time actions" "meta meta"; align-items: center; gap: 8px 12px; }
+  .cb-resv .cb-item > .cb-code { grid-area: time; font-size: 26px; }
+  .cb-resv .cb-item > .cb-meta { grid-area: meta; }
+  .cb-resv .cb-item > .cb-meta span { white-space: normal; word-break: keep-all; }
+  .cb-resv .cb-item > .cb-actions { grid-area: actions; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 12px; }
+}

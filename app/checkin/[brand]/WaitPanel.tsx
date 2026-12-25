@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { STORE_ADDR, T, tr, type Lang } from "@/lib/checkin/content";
 import type { BrandId } from "@/lib/constants";
 
-export type Status = { full: boolean; waiting: number; other?: { full: boolean; waiting: number } };
+export type Status = { full: boolean; waiting: number; inside?: number; other?: { full: boolean; waiting: number } };
 export type Ticket = { key: string; no: number };
 type Info = { no: number; size: number; state: "waiting" | "called" | "seated" | "cancelled"; ahead: number } | { gone: true };
 
