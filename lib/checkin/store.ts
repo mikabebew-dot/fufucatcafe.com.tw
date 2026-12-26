@@ -177,9 +177,6 @@ export const counterPinOk = (pin: string | null | undefined) => {
 };
 
 /** 公開狀態：只有是否客滿、目前候位幾組，沒有個資 */
-/** 入場頁「目前店內人數」只算這幾小時內入場的組 */
-const INSIDE_MAX_HOURS = 3;
-
 export async function getStatus(brand: BrandId) {
   const client = checkinClient();
   if (!client) return { full: false, waiting: 0, inside: 0 };
@@ -188,10 +185,8 @@ export async function getStatus(brand: BrandId) {
     `*[_id == $id][0]{ full, "waiting": count(waitlist[state in ["waiting","called"]]), "entries": entries[entered == true && !defined(leftAt)]{short, long, enteredAt} }`,
     { id: dayId(brand) },
   );
-  // 目前店內人數：已入場、還沒按「客人離場」；入場超過 3 小時的不算（避免忘了按離場越積越多）
-  const since = Date.now() - INSIDE_MAX_HOURS * 3600_000;
+  // 目前店內人數：已入場、還沒按「客人離場」，跟櫃檯看板算法一樣
   const inside = (r?.entries ?? [])
-    .filter((e) => e.enteredAt && new Date(e.enteredAt).getTime() > since)
     .reduce((n, e) => n + (e.short ?? 0) + (e.long ?? 0), 0);
   return { full: !!r?.full, waiting: r?.waiting ?? 0, inside };
 }
