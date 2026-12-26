@@ -115,8 +115,8 @@ export async function upcomingPublic(brand: BrandId) {
       const t = resvAt(today, r.time);
       return t >= now - HOLD_MIN * 60_000 && t <= now + 60 * 60_000;
     })
-    .map((r) => ({ time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
-  return { groups: list.length, guests: list.reduce((n, r) => n + r.size, 0), list };
+    .map((r) => ({ key: r._key, time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
+  return { date: today, groups: list.length, guests: list.reduce((n, r) => n + r.size, 0), list };
 }
 
 /** 所有日期（今天以後）等待確認的 LINE 預約 */

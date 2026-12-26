@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { LANGS, LANG_LABEL, T, isLang, tr, type Lang } from "@/lib/checkin/content";
 
-type Upcoming = { groups: number; guests: number; list: { time: string; surname: string; size: number; last3: string }[] };
+type Upcoming = { date: string; groups: number; guests: number; list: { key: string; time: string; surname: string; size: number; last3: string }[] };
 
 export function ReservePage({ brand, brandName, logo }: { brand: string; brandName: string; logo: string }) {
   const [lang, setLang] = useState<Lang>("zh");
   const [kiosk, setKiosk] = useState(false);
   const [data, setData] = useState<Upcoming | null>(null);
+  // 店員按「已到店」：第一下變「確認到店」，4 秒內再按一下才送出
+  const [arm, setArm] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -43,6 +47,32 @@ export function ReservePage({ brand, brandName, logo }: { brand: string; brandNa
     return () => clearTimeout(t);
   }, [kiosk, brand]);
 
+  useEffect(() => {
+    if (!arm) return;
+    const t = setTimeout(() => setArm(null), 4000);
+    return () => clearTimeout(t);
+  }, [arm]);
+
+  async function arrive(key: string) {
+    if (!data) return;
+    if (arm !== key) return setArm(key);
+    setArm(null);
+    setBusy(key);
+    try {
+      const res = await fetch("/api/checkin/reserve", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brand, date: data.date, key, state: "arrived" }),
+      });
+      if (res.ok) {
+        setDone(key);
+        setTimeout(() => { setDone(null); load(); }, 1500);
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const back = `/checkin/${brand}?${kiosk ? "kiosk=1&" : ""}lang=${lang}`;
 
   return (
@@ -70,11 +100,18 @@ export function ReservePage({ brand, brandName, logo }: { brand: string; brandNa
           {data && data.groups > 0 && (
             <ul className="ck-card ck-resv-list">
               {data.list.map((r, i) => (
-                <li key={i}>
+                <li key={r.key ?? i} className={done === r.key ? "is-arrived" : undefined}>
                   <span className="ck-resv-time tabular">{r.time}</span>
                   <span className="ck-resv-name">{r.surname}</span>
                   <span className="ck-resv-size">{tr(T.resvPeople, lang, { n: r.size })}</span>
                   <span className="ck-resv-last3 tabular">{tr(T.resvLast3, lang, { d: r.last3 })}</span>
+                  {done === r.key ? (
+                    <span className="ck-resv-ok">已到店</span>
+                  ) : (
+                    <button type="button" className={`ck-resv-arrive${arm === r.key ? " is-arm" : ""}`} disabled={busy === r.key} onClick={() => arrive(r.key)}>
+                      {busy === r.key ? "…" : arm === r.key ? "確認到店" : "已到店"}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
