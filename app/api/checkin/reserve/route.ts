@@ -5,12 +5,13 @@
  * POST  { brand, date, time, size, name, phone }   新增預約
  * PATCH { brand, date, key, state }                已到店／未到／取消／改回預約／不同意（declined）
  * PATCH { action: "approve", brand, date, key, edit } 同意 LINE 預約（可先修改），並請 AI 客服回覆客人
+ * PATCH { action: "edit", brand, date, key, edit }    櫃檯修改已登記的預約（可改到別天）
  * GET   ?brand=&pending=1     看板：待確認的 LINE 預約（所有日期）
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { isBrand } from "@/lib/constants";
 import { taipeiDate } from "@/lib/checkin/store";
-import { addResv, approveResv, isDate, isResvState, isTime, listPending, listResv, markResv, parseResv, upcomingPublic } from "@/lib/checkin/reserve";
+import { addResv, approveResv, editResv, isDate, isResvState, isTime, listPending, listResv, markResv, parseResv, upcomingPublic } from "@/lib/checkin/reserve";
 import { approvedText, notifyApproved } from "@/lib/checkin/lineNotify";
 import { normPhone } from "@/lib/checkin/store";
 
@@ -82,6 +83,22 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: true, lineSent: notice.sent, lineReason: notice.reason ?? null });
     } catch (err) {
       console.error("[checkin/reserve] 同意失敗", err);
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
+  }
+  // 櫃檯修改已登記的預約
+  if (b.action === "edit") {
+    const e = (b.edit ?? {}) as Record<string, unknown>;
+    const size = typeof e.size === "number" && Number.isInteger(e.size) ? e.size : 0;
+    const name = typeof e.name === "string" ? e.name.trim().slice(0, 30) : "";
+    const phone = normPhone(e.phone);
+    if (typeof b.brand !== "string" || !isBrand(b.brand) || !isDate(b.date) || typeof b.key !== "string" || !isDate(e.date) || (e.date as string) < taipeiDate() || !isTime(e.time) || size < 1 || size > 30 || !name || !phone) return bad();
+    try {
+      const r = await editResv(b.brand, b.date, b.key, { date: e.date as string, time: e.time as string, size, name, phone });
+      if (!r) return NextResponse.json({ ok: false }, { status: r === null ? 409 : 503 });
+      return NextResponse.json({ ok: true, date: e.date });
+    } catch (err) {
+      console.error("[checkin/reserve] 修改失敗", err);
       return NextResponse.json({ ok: false }, { status: 500 });
     }
   }

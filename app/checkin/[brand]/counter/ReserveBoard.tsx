@@ -28,6 +28,10 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
   const [form, setForm] = useState({ time: "", size: 2, name: "", phone: "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [edit, setEdit] = useState({ date: "", time: "", size: 2, name: "", phone: "" });
+  const [editErr, setEditErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
   const today = taipeiToday();
 
   const load = useCallback(async () => {
@@ -95,6 +99,38 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
     }
   };
 
+  const startEdit = (r: Resv) => {
+    setEditing(r._key);
+    setEditErr(null);
+    setEdit({ date, time: r.time, size: r.size, name: r.name ?? "", phone: r.phone ?? "" });
+  };
+
+  const saveEdit = async (r: Resv) => {
+    setEditErr(null);
+    const phone = edit.phone.replace(/[\s\-()]/g, "");
+    if (!edit.date || edit.date < today) return setEditErr("日期不能早於今天");
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(edit.time)) return setEditErr("請填入場時間");
+    if (!edit.name.trim()) return setEditErr("請填姓名");
+    if (!/^(09\d{8}|\+?\d{8,15})$/.test(phone)) return setEditErr("手機號碼格式不對");
+    setBusy(r._key);
+    try {
+      const res = await fetch("/api/checkin/reserve", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "edit", brand, date, key: r._key, edit: { ...edit, name: edit.name.trim(), phone } }),
+      });
+      if (!res.ok) throw new Error();
+      setEditing(null);
+      setMsg(edit.date !== date ? `已改到 ${edit.date} ${edit.time}` : "已修改");
+      setTimeout(() => setMsg(null), 4000);
+      load();
+    } catch {
+      setEditErr("修改失敗，請再試一次");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const active = (list ?? []).filter((r) => r.state === "booked");
   const done = (list ?? []).filter((r) => r.state !== "booked" && r.state !== "pending");
 
@@ -142,12 +178,38 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
         </div>
       )}
 
+      {msg && <p className="cb-pending-msg" role="status">{msg}</p>}
+
       {list && list.length === 0 && <p className="cb-status">{date === today ? "今天" : "這天"}還沒有預約。</p>}
 
       {active.length > 0 && (
         <ul className="cb-list">
           {active.map((r) => {
             const late = date === today && now > at(date, r.time) + HOLD_MIN * 60_000;
+            if (editing === r._key) {
+              return (
+                <li key={r._key} className="cb-item cb-resv-editing">
+                  <div className="cb-resv-form">
+                    <label>日期<input type="date" value={edit.date} min={today} onChange={(e) => setEdit({ ...edit, date: e.target.value })} /></label>
+                    <label>入場時間<input type="time" value={edit.time} onChange={(e) => setEdit({ ...edit, time: e.target.value })} /></label>
+                    <label>人數
+                      <span className="cb-resv-size">
+                        <button type="button" onClick={() => setEdit({ ...edit, size: Math.max(1, edit.size - 1) })} aria-label="減少">−</button>
+                        <b className="tabular">{edit.size}</b>
+                        <button type="button" onClick={() => setEdit({ ...edit, size: Math.min(30, edit.size + 1) })} aria-label="增加">+</button>
+                      </span>
+                    </label>
+                    <label>姓名<input type="text" value={edit.name} maxLength={30} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></label>
+                    <label>手機<input type="tel" inputMode="tel" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} /></label>
+                    {editErr && <p className="cb-resv-err" role="alert">{editErr}</p>}
+                    <div className="cb-pending-actions cb-resv-submit">
+                      <button type="button" className="btn" onClick={() => saveEdit(r)} disabled={busy === r._key}>{busy === r._key ? "儲存中…" : "儲存修改"}</button>
+                      <button type="button" className="cb-undo" onClick={() => setEditing(null)}>不改了</button>
+                    </div>
+                  </div>
+                </li>
+              );
+            }
             return (
               <li key={r._key} className={`cb-item${late ? " cb-resv-late" : ""}`}>
                 <span className="cb-code tabular">{r.time}</span>
@@ -160,6 +222,7 @@ export function ReserveBoard({ brand, now }: { brand: string; now: number }) {
                 <div className="cb-actions">
                   {date === today && <button type="button" className="btn" onClick={() => mark(r, "arrived")} disabled={busy === r._key}>已到店</button>}
                   {date === today && <button type="button" className="cb-undo" onClick={() => mark(r, "noshow")} disabled={busy === r._key}>未到</button>}
+                  <button type="button" className="cb-undo" onClick={() => startEdit(r)} disabled={busy === r._key}>修改</button>
                   <button type="button" className="cb-undo" onClick={() => mark(r, "cancelled")} disabled={busy === r._key}>取消</button>
                 </div>
               </li>

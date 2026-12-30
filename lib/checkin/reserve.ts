@@ -162,3 +162,26 @@ export async function approveResv(
     .commit({ visibility: "sync" });
   return { ...cur, ...edit, state: "booked" as const };
 }
+
+/** 櫃檯修改已登記的預約（改時間、人數、姓名、手機，或改到別天） */
+export async function editResv(
+  brand: BrandId, date: string, key: string,
+  edit: { date: string; time: string; size: number; name: string; phone: string },
+) {
+  const client = checkinClient();
+  if (!client || !/^[a-z0-9]{6,20}$/.test(key)) return undefined;
+  const cur = await getResv(brand, date, key);
+  if (!cur || cur.state !== "booked") return null;
+  const base = `items[_key=="${key}"]`;
+  if (edit.date !== date) {
+    // 改到別天：搬到那天，原本那天的這筆拿掉（不算取消）
+    const r = await addResv({ brand, ...edit }, { source: cur.source ?? "counter", lineUserId: cur.lineUserId, message: cur.message });
+    await client.patch(resvId(brand, date)).unset([base]).commit({ visibility: "sync" });
+    return r ? { ...r, date: edit.date } : undefined;
+  }
+  await client
+    .patch(resvId(brand, date))
+    .set({ [`${base}.time`]: edit.time, [`${base}.size`]: edit.size, [`${base}.name`]: edit.name, [`${base}.phone`]: edit.phone })
+    .commit({ visibility: "sync" });
+  return { ...cur, ...edit };
+}

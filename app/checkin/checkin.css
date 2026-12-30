@@ -664,11 +664,12 @@
 
 /* 預約清單：手機上改兩行（第一行時間＋按鈕，第二行姓名・人數・電話） */
 @media (max-width: 600px) {
-  .cb-resv .cb-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "time actions" "meta meta"; align-items: center; gap: 8px 12px; }
+  .cb-resv .cb-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "time meta" "actions actions"; align-items: center; gap: 8px 12px; }
   .cb-resv .cb-item > .cb-code { grid-area: time; font-size: 26px; }
   .cb-resv .cb-item > .cb-meta { grid-area: meta; }
   .cb-resv .cb-item > .cb-meta span { white-space: normal; word-break: keep-all; }
-  .cb-resv .cb-item > .cb-actions { grid-area: actions; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 12px; }
+  .cb-resv .cb-item > .cb-actions { grid-area: actions; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .cb-resv .cb-item > .cb-actions button { white-space: nowrap; }
 }
 
 /* 待確認預約（來自 LINE） */
@@ -684,3 +685,6 @@
 .cb-pending-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cb-pending-actions .btn { min-height: 44px; }
 .cb-chip.cb-line { background: #e2f6e6; color: #1c7a35; margin-right: 6px; font-size: 12px; }
+.cb-item.cb-resv-editing { display: block; padding: 6px 0; }
+.cb-resv-editing .cb-resv-form { border: 2px solid var(--accent); }
+.cb-resv .cb-meta a { white-space: nowrap; }
