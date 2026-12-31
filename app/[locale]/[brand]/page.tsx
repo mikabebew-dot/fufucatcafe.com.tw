@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatCard, NewsList, SectionHead, Steps, StoryCard, Untranslated } from "@/components/blocks";
 import { JsonLd } from "@/components/JsonLd";
@@ -8,7 +9,7 @@ import { CanWall } from "@/components/CanWall";
 import { InfoCard, PriceTable, RulesList } from "@/components/visit";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { ADOPTION_BRAND, BRANDS, brandDocId, brandOf, shopDocId, type BrandId } from "@/lib/constants";
+import { ADOPTION_BRAND, BRANDS, brandDocId, brandOf, isBrand, shopDocId, type BrandId } from "@/lib/constants";
 import { load } from "@/lib/data";
 import { pageMetadata, shopLd } from "@/lib/seo";
 import type { CatCard as CatCardT, Img, NewsCard, Seo, Shop, Step, Story } from "@/lib/types";
@@ -46,6 +47,7 @@ const fetchBrand = (locale: Locale, brand: BrandId, stega = true) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, brand } = (await params) as { locale: Locale; brand: BrandId };
+  if (!isBrand(brand)) notFound();
   const d = await fetchBrand(locale, brand, false);
   const b = brandOf(brand);
   return pageMetadata({
@@ -61,6 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BrandPage({ params }: Props) {
   const { locale, brand } = (await params) as { locale: Locale; brand: BrandId };
+  if (!isBrand(brand)) notFound();
   setRequestLocale(locale);
   const [d, t] = await Promise.all([fetchBrand(locale, brand), getTranslations()]);
   const b = brandOf(brand);

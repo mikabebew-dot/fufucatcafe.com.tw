@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatCard, PageHead } from "@/components/blocks";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CAT_STATUS, brandOf, type BrandId } from "@/lib/constants";
+import { CAT_STATUS, brandOf, isBrand, type BrandId } from "@/lib/constants";
 import { load } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import type { CatCard as CatCardT } from "@/lib/types";
@@ -13,12 +14,14 @@ type Props = { params: Promise<{ locale: string; brand: string }>; searchParams:
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, brand } = (await params) as { locale: Locale; brand: BrandId };
+  if (!isBrand(brand)) notFound();
   const t = await getTranslations({ locale, namespace: "cats" });
   return pageMetadata({ locale, path: `/${brand}/cats`, title: t("brandCats", { brand: brandOf(brand).name }) });
 }
 
 export default async function BrandCatsPage({ params, searchParams }: Props) {
   const { locale, brand } = (await params) as { locale: Locale; brand: BrandId };
+  if (!isBrand(brand)) notFound();
   setRequestLocale(locale);
   const statuses = CAT_STATUS.filter((s) => (s.brands as readonly string[]).includes(brand));
   const requested = (await searchParams).status;

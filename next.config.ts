@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
     // 養貓前必修課是一個獨立的靜態遊戲（public/academy），網址 /academy
     return { beforeFiles: [{ source: "/academy", destination: "/academy/index.html" }] };
   },
+  async redirects() {
+    // 憑印象輸入 /games 的客人導到貓咪遊樂室；/games/*.html 遊戲檔不受影響
+    return [
+      { source: "/games", destination: "/playroom", permanent: false },
+      { source: "/zh-Hant/games", destination: "/playroom", permanent: false },
+      { source: "/:locale(en|ja|ko)/games", destination: "/:locale/playroom", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
