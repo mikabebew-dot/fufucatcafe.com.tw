@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LANGS, LANG_LABEL, T, isLang, tr, type Lang } from "@/lib/checkin/content";
 
-type Upcoming = { date: string; groups: number; guests: number; list: { key: string; time: string; surname: string; size: number; last3: string }[] };
+type Upcoming = { date: string; groups: number; guests: number; list: { key: string; late?: boolean; time: string; surname: string; size: number; last3: string }[] };
 
 export function ReservePage({ brand, brandName, logo }: { brand: string; brandName: string; logo: string }) {
   const [lang, setLang] = useState<Lang>("zh");
@@ -100,9 +100,9 @@ export function ReservePage({ brand, brandName, logo }: { brand: string; brandNa
           {data && data.groups > 0 && (
             <ul className="ck-card ck-resv-list">
               {data.list.map((r, i) => (
-                <li key={r.key ?? i} className={done === r.key ? "is-arrived" : undefined}>
+                <li key={r.key ?? i} className={[done === r.key ? "is-arrived" : "", r.late ? "is-late" : ""].join(" ").trim() || undefined}>
                   <span className="ck-resv-time tabular">{r.time}</span>
-                  <span className="ck-resv-name">{r.surname}</span>
+                  <span className="ck-resv-name">{r.surname}{r.late && <small className="ck-resv-late">已超過保留時間</small>}</span>
                   <span className="ck-resv-size">{tr(T.resvPeople, lang, { n: r.size })}</span>
                   <span className="ck-resv-last3 tabular">{tr(T.resvLast3, lang, { d: r.last3 })}</span>
                   {done === r.key ? (

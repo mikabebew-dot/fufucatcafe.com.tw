@@ -111,11 +111,10 @@ export async function upcomingPublic(brand: BrandId) {
   const now = Date.now();
   const list = items
     .filter((r) => r.state === "booked")
-    .filter((r) => {
-      const t = resvAt(today, r.time);
-      return t >= now - HOLD_MIN * 60_000 && t <= now + 60 * 60_000;
-    })
-    .map((r) => ({ key: r._key, time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
+    // 接下來 1 小時內的預約；已過保留時間但還沒按已到店／未到／取消的也留著（標「已超過保留時間」）
+    .filter((r) => resvAt(today, r.time) <= now + 60 * 60_000)
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .map((r) => ({ key: r._key, late: resvAt(today, r.time) < now - HOLD_MIN * 60_000, time: r.time, surname: surname(r.name), size: r.size, last3: (r.phone ?? "").slice(-3) }));
   return { date: today, groups: list.length, guests: list.reduce((n, r) => n + r.size, 0), list };
 }
 

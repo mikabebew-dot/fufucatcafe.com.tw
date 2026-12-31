@@ -688,3 +688,5 @@
 .cb-item.cb-resv-editing { display: block; padding: 6px 0; }
 .cb-resv-editing .cb-resv-form { border: 2px solid var(--accent); }
 .cb-resv .cb-meta a { white-space: nowrap; }
+.ck-resv-list li.is-late .ck-resv-time { color: var(--muted); }
+.ck-resv-late { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 8px; background: #ececec; color: #6b6b6b; font-size: 13px; font-weight: 700; vertical-align: middle; white-space: nowrap; }
