@@ -39,7 +39,7 @@ export const STORE_ADDR: Record<BrandId, { addr: string; map: string }> = {
   nukunuku: { addr: "台北市萬華區漢口街二段20巷5號2樓", map: "NUKUNUKU CAT CAFE 台北市萬華區漢口街二段20巷5號" },
 };
 
-export const PRICE_PER_10 = 55;
+export const PRICE_PER_10 = 60;
 export const PRICE_CAP_MIN = 100;
 
 /** 和貓咪的約定（入場頁精簡版；完整版在官網「來店資訊」）。strong：用紅色卡片特別強調 */
