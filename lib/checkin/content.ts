@@ -21,7 +21,7 @@ export type L10n = Record<Lang, string>;
 /** 後台「來店資訊 → 入場確認」沒填時的備用值（取自原本入場系統 V1.4） */
 export const DEFAULTS: Record<BrandId, { shortDrinks: L10n; longMin: number }> = {
   fufu: {
-    shortDrinks: { zh: "原味奶茶、綠茶", en: "Classic milk tea, green tea", ja: "ミルクティー、緑茶", ko: "밀크티, 녹차", th: "ชานมรสดั้งเดิม, ชาเขียว", vi: "Trà sữa truyền thống, trà xanh", id: "Teh susu original, teh hijau" },
+    shortDrinks: { zh: "原味奶茶、綠茶、薰衣草花茶（賣完為止）", en: "Classic milk tea, green tea, lavender tea (while supplies last)", ja: "ミルクティー、緑茶、ラベンダーティー（なくなり次第終了）", ko: "밀크티, 녹차, 라벤더 차(소진 시 종료)", th: "ชานมรสดั้งเดิม, ชาเขียว, ชาลาเวนเดอร์ (หมดแล้วหมดเลย)", vi: "Trà sữa truyền thống, trà xanh, trà oải hương (đến khi hết)", id: "Teh susu original, teh hijau, teh lavender (selama persediaan ada)" },
     longMin: 220,
   },
   nukunuku: {
