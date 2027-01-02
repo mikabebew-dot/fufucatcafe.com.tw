@@ -25,7 +25,7 @@ export const DEFAULTS: Record<BrandId, { shortDrinks: L10n; longMin: number }> =
     longMin: 220,
   },
   nukunuku: {
-    shortDrinks: { zh: "原味奶茶、蜂蜜水", en: "Classic milk tea, honey water", ja: "ミルクティー、はちみつ水", ko: "밀크티, 꿀물", th: "ชานมรสดั้งเดิม, น้ำผึ้ง", vi: "Trà sữa truyền thống, nước mật ong", id: "Teh susu original, air madu" },
+    shortDrinks: { zh: "金桔檸檬、蜂蜜水", en: "Kumquat lemon, honey water", ja: "金柑レモン、はちみつ水", ko: "금귤 레몬, 꿀물", th: "น้ำมะนาวส้มจี๊ด, น้ำผึ้ง", vi: "Chanh tắc, nước mật ong", id: "Lemon kumquat, air madu" },
     longMin: 220,
   },
 };
